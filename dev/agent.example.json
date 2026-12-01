@@ -1,0 +1,29 @@
+{
+  "providers": {
+    "openai": {
+      "apiBase": "https://api.openai.com/v1",
+      "apiKey": "REPLACE_WITH_YOUR_OPENAI_API_KEY",
+      "apiMode": "responses"
+    },
+    "anthropic": {
+      "apiBase": "https://api.anthropic.com",
+      "apiKey": "REPLACE_WITH_YOUR_ANTHROPIC_API_KEY",
+      "thinking": {"type": "adaptive"}
+    }
+  },
+  "agents": {
+    "defaults": {
+      "provider": "openai",
+      "model": "REPLACE_WITH_VISION_TOOL_MODEL",
+      "reasoningEffort": "medium",
+      "streamMode": "auto",
+      "maxTokens": 16384,
+      "maxToolIterations": 40
+    }
+  },
+  "modelServices": {
+    "host": "127.0.0.1",
+    "startPort": 8000,
+    "endPort": 8003
+  }
+}

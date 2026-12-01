@@ -1,0 +1,25 @@
+# Python 3.8 runtime for the LIBERO state re-rendering and caption scripts.
+# Install LIBERO itself separately with:
+#   pip install -e ../../third_party/libero_plus
+
+# Data loading and video encoding used directly by our scripts.
+numpy==1.22.4
+h5py==3.7.0
+imageio-ffmpeg==0.5.1
+
+# Versions used by the validated LIBERO / robosuite rendering stack.
+mujoco==3.2.3
+robosuite==1.4.1
+opencv-python==4.6.0.66
+bddl==1.0.1
+matplotlib==3.5.3
+scipy==1.10.1
+cloudpickle==2.1.0
+gym==0.25.2
+future==0.18.2
+PyYAML==6.0.2
+
+# LIBERO-plus imports these corruption helpers when env_wrapper is loaded,
+# even though normal high-resolution rendering does not enable corruptions.
+scikit-image==0.19.3
+Wand==0.6.13
