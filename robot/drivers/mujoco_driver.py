@@ -207,10 +207,7 @@ class LiberoMujocoDriver(BaseDriver):
         try:
             return self._actions.execute(action_type, params, cancel_check=cancel_check)
         finally:
-            try:
-                recorder.end_action()
-            except Exception:
-                logger.exception("Collection failed to end the action")
+            recorder.end_action()
             try:
                 if self._environment.check_success():
                     try:

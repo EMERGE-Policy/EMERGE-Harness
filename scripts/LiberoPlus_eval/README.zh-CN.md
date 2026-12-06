@@ -24,6 +24,8 @@ MUJOCO_GL=egl python scripts/LiberoPlus_eval/eval_libero_plus_agent.py \
 
 `--dry-run` 仅生成任务计划，不启动仿真。
 
+加上 `--collect` 即可采集和自动评审 VLA 片段，见[单任务采集验证](../../README.zh-CN.md#6-单任务采集验证)。
+
 ## 鲁棒性维度
 
 | 参数 | 维度 |

@@ -616,6 +616,7 @@ def main() -> int:
     # standard-LIBERO default.
     parser.set_defaults(
         driver_config=REPO_ROOT / "dev/libero_plus_eval.json",
+        profile_path=DEFAULT_PLUS_VLA_PROFILE,
         task_ids=None,
     )
     args = parser.parse_args()
@@ -702,13 +703,10 @@ def main() -> int:
             seed=args.seed,
         )
         _validate_bddl_sources(specs)
-        profile_override = args.profile_path
-        if profile_override is None and args.policy_backend == "vla":
-            profile_override = DEFAULT_PLUS_VLA_PROFILE
         profile_path = base._policy_profile_path(
             base_driver_config,
             policy_backend=args.policy_backend,
-            override=profile_override,
+            override=args.profile_path,
         )
         _write_evaluation_plan(
             output_dir,

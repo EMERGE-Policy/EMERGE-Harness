@@ -58,7 +58,6 @@ class DataReviewer:
         self._emit = emit or (lambda kind, data: None)
         self._task: asyncio.Task | None = None
         self._inflight: set[asyncio.Task] = set()
-        self._stopping = False
         self._recovered_roots: set[Path] = set()
 
     @property
@@ -72,7 +71,6 @@ class DataReviewer:
     def start(self) -> bool:
         if self.is_running:
             return False
-        self._stopping = False
         self._recovered_roots.clear()
         recovered = recover_claimed(self.workspace)
         if recovered:
@@ -95,7 +93,6 @@ class DataReviewer:
                 await self._request_close_phase(discard=discard_open_phase)
                 await self._drain()
         finally:
-            self._stopping = True
             poll_task.cancel()
             await asyncio.gather(poll_task, return_exceptions=True)
             for task in list(self._inflight):
@@ -107,7 +104,7 @@ class DataReviewer:
     async def _run(self) -> None:
         from robot.collection.dataset import recover_publications
 
-        while not self._stopping:
+        while True:
             try:
                 manifest = read_manifest(self.workspace) or {}
                 for value in manifest.get("rollouts", {}).values():
@@ -134,8 +131,8 @@ class DataReviewer:
             task.add_done_callback(self._inflight.discard)
 
     async def _review(self, clip_dir: Path) -> None:
-        """Review a trusted clip with a shared retry budget for review and storage."""
-        from robot.collection.dataset import write_kept_clip, write_review_record
+        """Review a queued clip, then store the result once."""
+        from robot.collection.dataset import store_review
 
         try:
             meta = await asyncio.to_thread(read_clip_meta, clip_dir)
@@ -172,33 +169,13 @@ class DataReviewer:
             arrays = None
 
         try:
-            if review["decision"] == "keep" and arrays is not None:
-                record = await asyncio.to_thread(
-                    write_kept_clip, root, meta, arrays, review
-                )
-            else:
-                record = await asyncio.to_thread(
-                    write_review_record, root, meta, review
-                )
+            record = await asyncio.to_thread(store_review, root, meta, review, arrays)
         except Exception:
-            attempts += 1
-            meta["review_attempts"] = attempts
-            logger.exception("Data reviewer could not store clip {} (attempt {})", meta["clip_id"], attempts)
-            if attempts < self.config.max_review_attempts:
-                release_clip(self.workspace, clip_dir, attempts=attempts)
-                return
-            try:
-                await asyncio.to_thread(
-                    write_review_record, root, meta,
-                    {"decision": "discard", "reason": "storing the clip failed repeatedly"},
-                )
-            except Exception:
-                logger.exception("Could not record discarded clip {}; quarantining locally", meta["clip_id"])
-                quarantine_clip(self.workspace, clip_dir)
-                return
-            remove_clip(clip_dir)
+            logger.exception("Could not store review for clip {}; keeping it for inspection", meta["clip_id"])
+            quarantine_clip(self.workspace, clip_dir)
             return
         remove_clip(clip_dir)
+        review = record["review"]
         logger.info("Data review | clip={} skill={} calls={} decision={} demo={} reason={}",
                     meta["clip_id"], meta["skill"], meta["vla_calls"],
                     review["decision"], record.get("demo"), review["reason"])

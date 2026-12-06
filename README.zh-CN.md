@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-EMERGE-Harness 是面向机器人操作任务的技能路由框架，覆盖技能数据整理、两阶段训练、LoRA 专家 bank、模型服务以及 LIBERO / LIBERO-Plus Agent 评测。
+EMERGE-Harness 是面向机器人操作任务的技能路由框架，支持 LIBERO / LIBERO-Plus Agent 评测、轨迹采集与自动评审，以及数据转换、两阶段训练和 LoRA 专家 bank 服务。
 
 默认配置包含七个 LIBERO 技能专家：`close`、`insert`、`open`、`pick`、`place`、`push` 和 `turn`。所有专家共享同一 dense 主干和归一化统计，Agent 根据当前操作阶段选择对应 adapter。
 
@@ -10,6 +10,7 @@ EMERGE-Harness 是面向机器人操作任务的技能路由框架，覆盖技�
 - Standard 评测：[scripts/Libero_eval/README.zh-CN.md](scripts/Libero_eval/README.zh-CN.md)
 - Plus 评测：[scripts/LiberoPlus_eval/README.zh-CN.md](scripts/LiberoPlus_eval/README.zh-CN.md)
 - 模型服务：[scripts/model_server/README.zh-CN.md](scripts/model_server/README.zh-CN.md)
+- 采集与评审：[docs/agent_data_collection.md](docs/agent_data_collection.md)
 
 ## 1. 获取代码
 
@@ -92,8 +93,12 @@ hf download Sylvest/LIBERO-plus assets.zip \
   --local-dir datasets/libero_plus_download
 
 unzip -q datasets/libero_plus_download/assets.zip \
-  -d third_party/libero_plus/libero/libero
+  -d datasets/libero_plus_download/unpacked
+```
 
+找到解压出来的 `assets/`（压缩包可能包含多层前缀），将其放到 `third_party/libero_plus/libero/libero/assets/`，然后安装 ImageMagick：
+
+```bash
 bash third_party/imagemagick_env/install.sh
 ```
 
@@ -105,26 +110,25 @@ bash third_party/imagemagick_env/install.sh
 cp -n dev/agent.example.json dev/agent.local.json
 ```
 
-在 `dev/agent.local.json` 中填写 Provider、准确的模型 ID、API base URL 和 API key。所选模型必须支持图像输入和工具调用。
+在 `dev/agent.local.json` 中填写 Provider、准确的模型 ID、API base URL 和 API key。主 Agent 和评审子 Agent 共用这个模型，因此它需要支持图像输入和工具调用。
 
 ## 5. 启动模型服务
 
-以下示例分别使用 GPU 0、1、2 运行 OpenPI、VGGT 和 SAM3：
+如果同级的 `EMERGE-MoE` 已有权重，可以在 Harness 根目录直接引用：
+
+```bash
+export OPENPI_CHECKPOINT="$PWD/../EMERGE-MoE/checkpoints/libero40-7skills-5k-latest"
+export VGGT_CHECKPOINT="$PWD/../EMERGE-MoE/checkpoints/vggt/model.pt"
+export SAM3_CHECKPOINT="$PWD/../EMERGE-MoE/checkpoints/sam3/sam3.pt"
+```
+
+选择空闲 GPU 启动服务。未设置上述变量时，脚本使用第 3 节的默认权重路径：
 
 ```bash
 conda activate EmergeHarness
 
-PERCEPTION_ENV=EmergeHarness \
-OPENPI_PYTHON="$PWD/training/vla/.venv/bin/python" \
-OPENPI_CONFIG=pi05_base_skill_lora_bank \
-OPENPI_CHECKPOINT="$PWD/checkpoints/libero_7skills_bank" \
-VGGT_CHECKPOINT="$PWD/checkpoints/vggt/model.pt" \
-SAM3_CHECKPOINT="$PWD/checkpoints/sam3/sam3.pt" \
 OPENPI_GPU=0 VGGT_GPU=1 SAM3_GPU=2 \
-OPENPI_PORT=8000 VGGT_PORT=8001 SAM3_PORT=8002 \
-XLA_PYTHON_CLIENT_PREALLOCATE=false \
-bash scripts/model_server/start_external_model_servers.sh \
-  --services openpi,vggt,sam3
+  bash scripts/model_server/start_external_model_servers.sh --services openpi,vggt,sam3
 ```
 
 在另一个终端检查三个服务：
@@ -137,23 +141,17 @@ curl --noproxy '*' http://127.0.0.1:8002/healthz
 
 全部返回 ready 后再启动评测。更换 checkpoint 后必须重启 OpenPI 服务。
 
-## 6. 最小评测
+## 6. 单任务采集验证
 
-所有命令均在仓库根目录、`EmergeHarness` 环境中运行。
+在仓库根目录激活 `EmergeHarness` 后运行。`--collect` 开启 VLA 片段采集和自动评审。片段通过评审且仿真判定整个任务成功后，才进入训练目录。仅评测时去掉 `--collect`。
 
 ### Standard LIBERO
 
 ```bash
 MUJOCO_GL=egl python scripts/Libero_eval/eval_libero_agent.py \
   --agent-config dev/agent.local.json \
-  --driver-config dev/libero_agent_eval.json \
-  --profile-path robot/profiles/libero_7skills_mujoco.md \
-  --suite libero_object \
-  --task-ids 0 \
-  --trials-per-task 1 \
-  --workers 1 \
-  --seed 7 \
-  --record-video \
+  --suite libero_object --task-ids 0 --seed 7 \
+  --collect --record-video \
   --output-dir artifacts/libero_agent_eval/smoke
 ```
 
@@ -162,18 +160,22 @@ MUJOCO_GL=egl python scripts/Libero_eval/eval_libero_agent.py \
 ```bash
 MUJOCO_GL=egl python scripts/LiberoPlus_eval/eval_libero_plus_agent.py \
   --agent-config dev/agent.local.json \
-  --driver-config dev/libero_plus_eval.json \
-  --profile-path robot/profiles/libero_plus_mujoco.md \
-  --dimension camera_viewpoints \
-  --count 1 \
-  --trials-per-task 1 \
-  --workers 1 \
-  --seed 7 \
-  --record-video \
+  --dimension camera_viewpoints --count 1 --seed 7 \
+  --collect --record-video \
   --output-dir artifacts/libero_plus_agent_eval/smoke
 ```
 
-输出目录包含 `evaluation_plan.json`、`results.jsonl`、`summary.json`，以及每个 episode 的日志和可选视频。
+在 `results.jsonl` 查看任务结果，在 `collection/clips/` 查看保留的 HDF5、标注和预览。采集目录默认为 `<output-dir>/collection`，可用 `--collect-root` 指定。Standard 示例产出片段后，可验证训练输入：
+
+```bash
+COLLECTION=artifacts/libero_agent_eval/smoke/collection
+training/vla/.venv/bin/python training/vla/scripts/convert_libero_hdf5.py \
+  --hdf5-root "$COLLECTION/train/hdf5" \
+  --annotations-dir "$COLLECTION/train/annotations" \
+  --suites libero_object --validate-only
+```
+
+要实际转换为 LeRobot，将 `--validate-only` 换成 `--repo-id libero_collected --output-root <新目录>`；其他采集任务的 `--suites` 按 `train/annotations/` 中的实际目录填写。
 
 中断后使用相同参数和输出目录追加 `--resume`。
 

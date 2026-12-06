@@ -80,8 +80,8 @@ driver 进程                                Agent 进程
 ### 6.1 开关
 
 - driver 侧：driver 配置中的 `collection` 区块（`enabled`、输出目录 `root` 等），随 driver 加载。
-- Agent 侧：Agent 配置中新增 `DataReviewConfig`（与 `VisualMonitorConfig` 并列，含 `enabled`、并发数、单次评审超时等）。
-- 评测脚本的 `--collect` 只是替两侧写入这些配置。关闭时不影响现有行为。
+- Agent 侧：`dataReview`（也接受 `data_review`）配置是否评审、并发数和单次超时。评审默认开启，但只有 driver 登记采集后才会处理片段。
+- 评测脚本的 `--collect` 为该次任务开启 driver 采集。不开启时只运行评测。
 
 ### 6.2 采集器（driver 侧）
 
@@ -100,7 +100,7 @@ driver 进程                                Agent 进程
   3. 键相同、但两次调用之间有 attach 运动（重新 staging）：前一次尝试视为失败，当前阶段丢弃；重新 staging 之后的这次调用开启新阶段，staging 运动作为它的前缀。`set_gripper` 帧照旧去掉。
   4. 出现以下任一情况时，关闭当前阶段：
      - 环境报告任务成功（上传）；环境 `done`，例如步数上限（丢弃）；
-     - 收到 `close_phase` 请求（一轮对话结束时由评审器发出，见 6.4）：本轮正常完成则上传；本轮超时、被取消或 Ctrl+C（请求带 `discard`）则丢弃；
+     - 收到 `close_phase` 请求（Agent 结束运行、清理资源时由评审器发出，见 6.4）：正常完成则上传；超时、被取消或 Ctrl+C（请求带 `discard`）则丢弃；
      - 场景 reset / switch_scene，或 driver 关闭（丢弃）；
      - 改用其他策略后端执行动作，例如 `wam_execute`（丢弃）。
 - 一个 PLAN 小阶段可能对应多次 VLA 调用：
@@ -120,13 +120,10 @@ driver 进程                                Agent 进程
 - 新增常驻组件，与 `Emerge/agent/visual_monitor.py` 的 `VisualMonitor` 并列，不合并进去：
   - VisualMonitor 负责在 VLA 执行中及时打断，要求低延迟、串行判断；评审耗时长，共用会延后打断，改变机器人行为和采集到的数据。
   - 两者开关独立，输入输出也不同。
-- 照搬 VisualMonitor 的写法：
-  - 在 `Emerge/agent/loop.py` 中，与 `_start_visual_monitor` / `_stop_visual_monitor` 并列，增加 `_start_data_reviewer` / `_stop_data_reviewer`，跟随 Agent 循环启停；
-  - 独立线程加自带的 asyncio 循环，提供 `start()` / `stop()` / `is_running`；
-  - 用 `SubagentContextBuilder` 与同一个 provider / model 调用评审 subagent。
+- `DataReviewer` 随 Agent 启动，通过后台 asyncio 任务运行。评审 subagent 使用与主 Agent 相同的 provider 和 model。
 - 职责：
   - 监视待评审队列，有新片段就调用 `data_review`，按配置的并发数处理；
-  - 订阅 Agent 循环已有的 `assistant.message(final=true)` 事件。一轮对话结束时，通过 controller 请求通道（`.controller/requests`，新增操作 `close_phase`）请求切分器关闭当前阶段。controller 串行处理，`close_phase` 排在正在执行的动作之后，不会切断 VLA。本轮对话立即结束，评审在后台继续；
+  - Agent 清理资源时，通过 controller 请求通道（`.controller/requests`）发送 `close_phase`。controller 串行处理，`close_phase` 排在正在执行的动作之后，不会切断 VLA；
   - 启动时先处理队列中遗留的片段（例如上次在 Agent 不运行时上传，或未评审完的）；
   - 停止时先把队列处理完再退出（受单次评审超时约束）。
 
@@ -237,8 +234,8 @@ driver 进程                                Agent 进程
 补充说明：
 - 一轮对话结束时由 `aclose()` 统一关闭阶段并清空队列；最终回复不等待评审，但 Agent 进程退出前会等评审完成（上限 `drainTimeoutSeconds`）。
 - 评审连续失败 `maxReviewAttempts` 次的片段按丢弃处理，并留下记录。
-- 评审与存储失败共用 `maxReviewAttempts` 重试上限。达到上限后写入丢弃记录；若连丢弃记录也无法保存，则将队列片段移入 `.collection/failed/`，保留诊断材料且不再自动调用模型。无效元信息也进入此隔离目录。
-- driver 在 `.collection/collection.json` 中登记每次 rollout 的输出根目录，评审器只使用这一绑定，并校验片段标识、标签及解析后的路径边界。`write_file` / `edit_file` 禁止修改 `.collection/` 及其子路径。该保护针对 Agent 文件工具；可执行任意本机代码的进程仍由操作系统权限约束。
+- 写入失败或元信息无效时，队列片段移入 `.collection/failed/` 供排查。写入失败不会改动已落盘的评审结论；重复提交同一片段时复用已有结论。
+- driver 在 `.collection/collection.json` 中登记 rollout 与输出目录的对应关系。评审器通过这份登记定位输出目录，并校验片段标识和输出路径。
 - 成功任务的片段发布先写入 `.publishing/<clip_id>.json`，再迁移数据、更新元信息、依次建立 HDF5 和标注链接。driver 或评审器重启时会重放未完成的发布，也会处理成功状态下尚未迁出的 `held/` 片段；发布失败后 recorder 的结束流程仍可重试。
 - 评审时给模型的图像会转正（原始渲染上下颠倒），写入数据集的仍为原始朝向。
 - 依赖：主环境新增 `h5py`（已加入 `libero` 可选依赖）。

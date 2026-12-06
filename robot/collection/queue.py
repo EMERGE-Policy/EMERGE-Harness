@@ -15,13 +15,13 @@ from __future__ import annotations
 import json
 import os
 import shutil
-import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 
+from Emerge.runtime.storage import atomic_json
 from robot.collection.paths import contained_path, validate_clip_metadata, validate_id
 from robot.collection.segmenter import Clip
 
@@ -35,29 +35,15 @@ def queue_root(workspace: Path) -> Path:
     return contained_path(workspace, QUEUE_DIRNAME)
 
 
-def _atomic_json(path: Path, value: Any) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.NamedTemporaryFile(mode="w", dir=path.parent, prefix=f".{path.name}.",
-                                     suffix=".tmp", encoding="utf-8", delete=False) as stream:
-        temporary = Path(stream.name)
-        try:
-            stream.write(json.dumps(value, ensure_ascii=False, indent=2) + "\n")
-            stream.flush()
-            os.replace(temporary, path)
-        finally:
-            temporary.unlink(missing_ok=True)
-
-
 def write_manifest(workspace: Path, *, dataset_root: Path, rollout_id: str) -> None:
     """Register a driver's rollout/root binding in protected producer state."""
     validate_id(rollout_id)
     previous = read_manifest(workspace) or {}
     rollouts = dict(previous.get("rollouts") or {})
     rollouts[rollout_id] = str(Path(dataset_root).resolve())
-    _atomic_json(contained_path(queue_root(workspace), MANIFEST_NAME), {
+    atomic_json(contained_path(queue_root(workspace), MANIFEST_NAME), {
         "schema_version": "Emerge.collection.v1",
         "enabled": True,
-        "dataset_root": str(Path(dataset_root).resolve()),
         "rollouts": rollouts,
     })
 
@@ -74,21 +60,13 @@ def read_manifest(workspace: Path) -> dict[str, Any] | None:
 def clip_dataset_root(workspace: Path, clip_dir: Path, meta: dict[str, Any]) -> Path:
     """Resolve output authority from producer state, never from the queued clip."""
     validate_clip_metadata(meta)
-    if validate_id(clip_dir.name) != meta["clip_id"]:
+    if clip_dir.name != meta["clip_id"]:
         raise ValueError("Clip identifier does not match its queue directory")
-    rollout_id = validate_id(meta.get("rollout_id"))
     manifest = read_manifest(workspace) or {}
-    registered = manifest.get("rollouts", {}).get(rollout_id)
+    registered = manifest.get("rollouts", {}).get(meta["rollout_id"])
     if not isinstance(registered, str) or not Path(registered).is_absolute():
         raise ValueError("Clip rollout has not been registered by the driver")
-    root = Path(registered).resolve()
-    if Path(meta["dataset_root"]).resolve() != root:
-        raise ValueError("Clip output root differs from its registered rollout")
-    return root
-
-
-def clear_manifest(workspace: Path) -> None:
-    (queue_root(workspace) / MANIFEST_NAME).unlink(missing_ok=True)
+    return Path(registered).resolve()
 
 
 def enqueue_clip(workspace: Path, clip: Clip, metadata: dict[str, Any]) -> Path:
@@ -124,7 +102,7 @@ def enqueue_clip(workspace: Path, clip: Clip, metadata: dict[str, Any]) -> Path:
         "review_attempts": 0,
         **metadata,
     }
-    _atomic_json(staging / CLIP_META, meta)
+    atomic_json(staging / CLIP_META, meta)
     pending.mkdir(parents=True, exist_ok=True)
     target = contained_path(pending, clip.clip_id)
     os.replace(staging, target)
@@ -156,7 +134,7 @@ def release_clip(workspace: Path, clip_dir: Path, *, attempts: int | None = None
     if attempts is not None:
         meta = read_clip_meta(clip_dir)
         meta["review_attempts"] = attempts
-        _atomic_json(clip_dir / CLIP_META, meta)
+        atomic_json(clip_dir / CLIP_META, meta)
     pending = contained_path(queue_root(workspace), "pending")
     pending.mkdir(parents=True, exist_ok=True)
     os.replace(clip_dir, contained_path(pending, clip_dir.name))

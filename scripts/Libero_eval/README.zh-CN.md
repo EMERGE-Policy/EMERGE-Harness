@@ -24,6 +24,8 @@ MUJOCO_GL=egl python scripts/Libero_eval/eval_libero_agent.py \
 
 `--dry-run` 仅生成任务计划；`--max-steps 16` 可用于短链路检查。
 
+加上 `--collect` 即可采集和自动评审 VLA 片段，输出目录和转换命令见[单任务采集验证](../../README.zh-CN.md#6-单任务采集验证)。
+
 ## 任务范围
 
 - `--suite`：`libero_spatial`、`libero_object`、`libero_goal`、`libero_10` 或 `all`。

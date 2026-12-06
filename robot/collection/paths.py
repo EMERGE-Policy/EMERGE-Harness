@@ -23,8 +23,7 @@ def validate_component(value: Any) -> str:
 def validate_clip_metadata(meta: dict[str, Any]) -> None:
     """Validate all record fields that can become filesystem path components."""
     validate_id(meta["clip_id"])
-    if meta.get("rollout_id") is not None:
-        validate_id(meta["rollout_id"])
+    validate_id(meta["rollout_id"])
     for key in ("suite", "task", "skill"):
         validate_component(meta[key])
 

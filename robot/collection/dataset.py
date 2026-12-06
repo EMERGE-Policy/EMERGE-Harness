@@ -34,7 +34,6 @@ import json
 import os
 import shutil
 import subprocess
-import tempfile
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
@@ -44,24 +43,11 @@ from uuid import uuid4
 import numpy as np
 from loguru import logger
 
+from Emerge.runtime.storage import atomic_json
 from robot.collection.paths import contained_path, validate_clip_metadata, validate_id
 
 TRAINING_IMAGE_SIZE = 128
 PREVIEW_SCALE = 2
-
-
-def _atomic_json(path: Path, value: Any) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.NamedTemporaryFile(mode="w", dir=path.parent, prefix=f".{path.name}.",
-                                     suffix=".tmp", encoding="utf-8", delete=False) as stream:
-        temporary = Path(stream.name)
-        try:
-            stream.write(json.dumps(value, ensure_ascii=False, indent=2) + "\n")
-            stream.flush()
-            os.fsync(stream.fileno())
-            os.replace(temporary, path)
-        finally:
-            temporary.unlink(missing_ok=True)
 
 
 @contextmanager
@@ -182,43 +168,59 @@ def _link(link: Path, target: Path) -> None:
         temporary.unlink(missing_ok=True)
 
 
-def write_kept_clip(
+def store_review(
     dataset_root: Path,
     meta: dict[str, Any],
-    arrays: dict[str, np.ndarray],
     review: dict[str, Any],
+    arrays: dict[str, np.ndarray] | None = None,
 ) -> dict[str, Any]:
-    """Write one kept clip folder and link it into the training view."""
+    """Store a review decision and publish kept frames only on task success."""
     root = Path(dataset_root).resolve()
-    n = validate_arrays(arrays)
     name = clip_folder_name(meta)
-    rollout_id = meta.get("rollout_id")
+    rollout_id = meta["rollout_id"]
+    folder = contained_path(root, "held", rollout_id, name)
+    target = contained_path(root, "clips", meta["suite"], name)
+    discarded = _discard_path(root, meta["clip_id"])
     with _writer_lock(root):
-        discarded = contained_path(root, "discarded", f"{meta['clip_id']}.json")
         if discarded.is_file():
             return json.loads(discarded.read_text(encoding="utf-8"))
-        state = rollout_state(root, rollout_id) if rollout_id else "success"
+        state = rollout_state(root, rollout_id)
+        # A reviewer may restart after writing a decision but before removing
+        # its queue item. Reuse the first stored decision instead of rewriting it.
+        for existing in (target, folder):
+            path = contained_path(existing, "clip.json")
+            if not path.is_file():
+                continue
+            record = json.loads(path.read_text(encoding="utf-8"))
+            if record["clip_id"] != meta["clip_id"]:
+                raise ValueError("Collection folder name collision")
+            if existing == folder and state == "failed":
+                _write_discard(root, record, dropped_by="task_failed")
+                shutil.rmtree(folder)
+            elif state == "success" and (existing == folder or _journal_path(root, record).is_file()):
+                _publish_clip(root, record)
+            return record
+
+        record = _record(meta, review)
+        if review["decision"] == "discard":
+            return _write_discard(root, record)
         if state == "failed":
-            return _discard(root, meta, review, "task_failed")
-        held = state != "success"
-        # Even an already-successful rollout goes through held storage so a
-        # crash before publication leaves a discoverable, complete source.
-        folder = contained_path(root, "held", rollout_id or "standalone", name)
-        staging = contained_path(root, "held", rollout_id or "standalone", f".{name}.tmp")
+            return _write_discard(root, record, dropped_by="task_failed")
+        if arrays is None:
+            raise ValueError("A kept clip must have frames")
+        n = validate_arrays(arrays)
+        staging = contained_path(root, "held", rollout_id, f".{name}.tmp")
         shutil.rmtree(staging, ignore_errors=True)
         staging.mkdir(parents=True)
         _write_demo_hdf5(staging / "demo.hdf5", meta, arrays, n)
-        _atomic_json(staging / "demo_0.json", build_annotation(meta, n))
-        record = _record(meta, review, demo=None)
-        record["held_until_task_success"] = True
-        _atomic_json(staging / "clip.json", record)
+        atomic_json(staging / "demo_0.json", build_annotation(meta, n))
+        atomic_json(staging / "clip.json", record)
         try:
             write_preview(staging / "preview.mp4", meta, arrays)
         except Exception:
             logger.exception("Could not write the preview for clip {}", meta["clip_id"])
-        shutil.rmtree(folder, ignore_errors=True)
         os.replace(staging, folder)
-        if not held:
+        if state == "success":
             _publish_clip(root, record)
     return record
 
@@ -229,19 +231,23 @@ def _link_training_view(root: Path, suite: str, name: str, folder: Path) -> None
     _link(contained_path(root, "train", "annotations", suite, name), folder)
 
 
-def _publish_clip(root: Path, record: dict[str, Any]) -> None:
+def _journal_path(root: Path, record: dict[str, Any]) -> Path:
+    return contained_path(root, ".publishing", f"{record['clip_id']}.json")
+
+
+def _publish_clip(root: Path, record: dict[str, Any]) -> bool:
     """Journal publication before moving data; replay also repairs already-moved clips."""
     name = clip_folder_name(record)
-    if contained_path(root, "discarded", f"{record['clip_id']}.json").is_file():
-        _remove_discarded_artifacts(root, record)
-        return
-    rollout_id = record.get("rollout_id")
-    if rollout_id and rollout_state(root, rollout_id) != "success":
+    journal = _journal_path(root, record)
+    if _discard_path(root, record["clip_id"]).is_file():
+        journal.unlink(missing_ok=True)
+        return False
+    rollout_id = record["rollout_id"]
+    if rollout_state(root, rollout_id) != "success":
         raise ValueError("Cannot publish a clip from an unsuccessful rollout")
-    source = contained_path(root, "held", record.get("rollout_id") or "standalone", name)
+    source = contained_path(root, "held", rollout_id, name)
     target = contained_path(root, "clips", record["suite"], name)
-    journal = contained_path(root, ".publishing", f"{record['clip_id']}.json")
-    _atomic_json(journal, record)
+    atomic_json(journal, record)
     if source.exists():
         target.parent.mkdir(parents=True, exist_ok=True)
         if target.exists():
@@ -255,9 +261,10 @@ def _publish_clip(root: Path, record: dict[str, Any]) -> None:
         raise FileNotFoundError(target)
     record.pop("held_until_task_success", None)
     record["demo"] = f"{record['suite']}/{name}/demo_0"
-    _atomic_json(contained_path(target, "clip.json"), record)
+    atomic_json(contained_path(target, "clip.json"), record)
     _link_training_view(root, record["suite"], name, target)
     journal.unlink()
+    return True
 
 
 def _recover_publications(root: Path, rollout_id: str | None = None) -> list[str]:
@@ -268,27 +275,26 @@ def _recover_publications(root: Path, rollout_id: str | None = None) -> list[str
         validate_clip_metadata(record)
         if journal.stem != record["clip_id"]:
             raise ValueError("Publication journal identifier mismatch")
-        record_rollout = record.get("rollout_id")
-        if rollout_id is not None and record_rollout != rollout_id:
+        if rollout_id is not None and record["rollout_id"] != rollout_id:
             continue
-        _publish_clip(root, record)
-        moved.append(record["clip_id"])
+        if _publish_clip(root, record):
+            moved.append(record["clip_id"])
     # A crash can also occur after success was recorded but before the first
     # per-clip journal was created. Those complete sources are still in held/.
     for rollout_dir in sorted(contained_path(root, "held").glob("*")):
         if rollout_id is not None and rollout_dir.name != rollout_id:
             continue
-        if rollout_dir.name == "standalone" or rollout_state(root, rollout_dir.name) == "success":
+        if rollout_state(root, rollout_dir.name) == "success":
             for folder in sorted(contained_path(root, "held", rollout_dir.name).glob("*")):
                 if folder.name.startswith("."):
                     continue
                 path = contained_path(root, "held", rollout_dir.name, folder.name, "clip.json")
                 record = json.loads(path.read_text(encoding="utf-8"))
                 if (clip_folder_name(record) != folder.name
-                        or (record.get("rollout_id") or "standalone") != rollout_dir.name):
+                        or record["rollout_id"] != rollout_dir.name):
                     raise ValueError("Held clip identity does not match its directory")
-                _publish_clip(root, record)
-                moved.append(record["clip_id"])
+                if _publish_clip(root, record):
+                    moved.append(record["clip_id"])
     return moved
 
 
@@ -314,7 +320,7 @@ def start_rollout(dataset_root: Path, rollout_id: str, info: dict[str, Any]) -> 
     root = Path(dataset_root)
     with _writer_lock(root):
         _recover_publications(root)
-        _atomic_json(_rollout_file(root, rollout_id), {
+        atomic_json(_rollout_file(root, rollout_id), {
             "state": "running", "started_at": datetime.now(timezone.utc).isoformat(), **info,
         })
 
@@ -343,9 +349,9 @@ def mark_rollout_failed(dataset_root: Path, rollout_id: str) -> list[str]:
             clip_file = contained_path(root, "held", rollout_id, folder.name, "clip.json")
             if clip_file.is_file():
                 record = json.loads(clip_file.read_text(encoding="utf-8"))
-                meta = {k: v for k, v in record.items()
-                        if k not in ("demo", "review", "reviewed_at", "held_until_task_success")}
-                _discard(root, meta, record["review"], "task_failed")
+                if record["rollout_id"] != rollout_id or clip_folder_name(record) != folder.name:
+                    raise ValueError("Held clip identity does not match its directory")
+                _write_discard(root, record, dropped_by="task_failed")
                 dropped.append(record["clip_id"])
         shutil.rmtree(contained_path(root, "held", rollout_id), ignore_errors=True)
     return dropped
@@ -358,56 +364,26 @@ def _set_rollout_state(root: Path, rollout_id: str, state: str) -> None:
     except (FileNotFoundError, json.JSONDecodeError):
         current = {}
     current.update(state=state, ended_at=datetime.now(timezone.utc).isoformat())
-    _atomic_json(path, current)
+    atomic_json(path, current)
 
 
-def _discard(root: Path, meta: dict[str, Any], review: dict[str, Any], dropped_by: str) -> dict[str, Any]:
-    validate_clip_metadata(meta)
-    record = _record(meta, review, demo=None)
-    record["dropped_by"] = dropped_by
-    _atomic_json(contained_path(root, "discarded", f"{meta['clip_id']}.json"), record)
-    _remove_discarded_artifacts(root, meta)
+def _discard_path(root: Path, clip_id: str) -> Path:
+    return contained_path(root, "discarded", f"{clip_id}.json")
+
+
+def _write_discard(root: Path, record: dict[str, Any], *, dropped_by: str | None = None) -> dict[str, Any]:
+    record.pop("held_until_task_success", None)
+    if dropped_by:
+        record["dropped_by"] = dropped_by
+    atomic_json(_discard_path(root, record["clip_id"]), record)
     return record
 
 
-def _remove_discarded_artifacts(root: Path, meta: dict[str, Any]) -> None:
-    """Keep a durable discard authoritative over any interrupted publication."""
-    name = clip_folder_name(meta)
-    target = contained_path(root, "clips", meta["suite"], name)
-    source = contained_path(root, "held", meta.get("rollout_id") or "standalone", name)
-    for folder in (source, target):
-        if folder.exists():
-            record = json.loads(contained_path(folder, "clip.json").read_text(encoding="utf-8"))
-            if record["clip_id"] != meta["clip_id"]:
-                raise ValueError("Collection folder name collision")
-    # Remove the discovery entry before its data, in the opposite publication order.
-    contained_path(root, "train", "annotations", meta["suite"], name).unlink(missing_ok=True)
-    contained_path(root, "train", "hdf5", meta["suite"], f"{name}_demo.hdf5").unlink(missing_ok=True)
-    for folder in (source, target):
-        if folder.exists():
-            shutil.rmtree(folder)
-    contained_path(root, ".publishing", f"{meta['clip_id']}.json").unlink(missing_ok=True)
-
-
-def write_review_record(
-    dataset_root: Path,
-    meta: dict[str, Any],
-    review: dict[str, Any],
-) -> dict[str, Any]:
-    """Record a discarded clip; it keeps no frames."""
-    validate_clip_metadata(meta)
-    record = _record(meta, review, demo=None)
-    with _writer_lock(Path(dataset_root)):
-        _atomic_json(contained_path(dataset_root, "discarded", f"{meta['clip_id']}.json"), record)
-        _remove_discarded_artifacts(Path(dataset_root), meta)
-    return record
-
-
-def _record(meta: dict[str, Any], review: dict[str, Any], *, demo: str | None) -> dict[str, Any]:
+def _record(meta: dict[str, Any], review: dict[str, Any]) -> dict[str, Any]:
     return {
         **{key: value for key, value in meta.items() if key != "schema_version"},
         "schema_version": "Emerge.collection_record.v1",
-        "demo": demo,
+        "demo": None,
         "review": review,
         "reviewed_at": datetime.now(timezone.utc).isoformat(),
     }

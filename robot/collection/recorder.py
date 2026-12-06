@@ -120,7 +120,6 @@ class PhaseRecorder:
     def _upload(self, clip: Clip) -> None:
         metadata = {
             **self._clip_metadata(clip),
-            "dataset_root": str(self.dataset_root.resolve()),
             "rollout_id": self.rollout_id,
         }
         directory = enqueue_clip(self.workspace, clip, metadata)

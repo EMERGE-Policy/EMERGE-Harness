@@ -173,7 +173,11 @@ class Config(BaseSettings):
 
     agents: AgentsConfig = Field(default_factory=AgentsConfig)
     visual_monitor: VisualMonitorConfig = Field(default_factory=VisualMonitorConfig)
-    data_review: DataReviewConfig = Field(default_factory=DataReviewConfig)
+    data_review: DataReviewConfig = Field(
+        default_factory=DataReviewConfig,
+        validation_alias=AliasChoices("data_review", "dataReview"),
+        serialization_alias="dataReview",
+    )
     model_services: ModelServicesConfig = Field(
         default_factory=ModelServicesConfig,
         validation_alias=AliasChoices("model_services", "modelServices"),
@@ -209,5 +213,5 @@ class Config(BaseSettings):
         return self.get_provider().api_base
 
     model_config = ConfigDict(
-        env_prefix="Emerge_", env_nested_delimiter="__", hide_input_in_errors=True
+        env_prefix="Emerge_", env_nested_delimiter="__", populate_by_name=True, hide_input_in_errors=True
     )

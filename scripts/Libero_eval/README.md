@@ -22,6 +22,8 @@ MUJOCO_GL=egl python scripts/Libero_eval/eval_libero_agent.py \
 
 Use `--dry-run` to generate the evaluation plan without starting simulation. Use `--max-steps 16` for a short execution-path check.
 
+Add `--collect` to collect and review VLA clips. See the [collection smoke test](../../README.md#6-run-a-collection-smoke-test) for the output paths and conversion command.
+
 ## Task Selection
 
 - `--suite`: `libero_spatial`, `libero_object`, `libero_goal`, `libero_10`, or `all`.

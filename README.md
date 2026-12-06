@@ -1,6 +1,8 @@
 # EMERGE-Harness
 
-EMERGE-Harness is a skill-routed framework for robotic manipulation. It provides data preparation, two-stage policy training, LoRA expert banks, model serving, and agent-based evaluation on LIBERO and LIBERO-Plus.
+[简体中文](README.zh-CN.md)
+
+EMERGE-Harness is a skill-routed framework for robotic manipulation. It provides agent-based evaluation and reviewed trajectory collection on LIBERO and LIBERO-Plus, plus data conversion, two-stage policy training, and LoRA expert bank serving.
 
 The default configuration includes seven LIBERO experts: `close`, `insert`, `open`, `pick`, `place`, `push`, and `turn`. All experts share the same dense backbone and normalization statistics. At runtime, the agent selects the appropriate adapter for the current manipulation phase.
 
@@ -8,6 +10,7 @@ The default configuration includes seven LIBERO experts: `close`, `insert`, `ope
 - LIBERO Standard evaluation: [scripts/Libero_eval/README.md](scripts/Libero_eval/README.md)
 - LIBERO-Plus evaluation: [scripts/LiberoPlus_eval/README.md](scripts/LiberoPlus_eval/README.md)
 - Model services: [scripts/model_server/README.md](scripts/model_server/README.md)
+- Trajectory collection and review: [docs/agent_data_collection.md](docs/agent_data_collection.md)
 
 ## 1. Clone the Repository
 
@@ -91,8 +94,12 @@ hf download Sylvest/LIBERO-plus assets.zip \
   --local-dir datasets/libero_plus_download
 
 unzip -q datasets/libero_plus_download/assets.zip \
-  -d third_party/libero_plus/libero/libero
+  -d datasets/libero_plus_download/unpacked
+```
 
+Move the extracted `assets/` directory, which may be nested inside the archive, to `third_party/libero_plus/libero/libero/assets/`. Then install ImageMagick:
+
+```bash
 bash third_party/imagemagick_env/install.sh
 ```
 
@@ -104,26 +111,25 @@ Copy the configuration template:
 cp -n dev/agent.example.json dev/agent.local.json
 ```
 
-Set the provider, exact model ID, API base URL, and API key in `dev/agent.local.json`. The selected model must support image inputs and tool calling.
+Set the provider, exact model ID, API base URL, and API key in `dev/agent.local.json`. The agent and its data reviewer share this model, which must support image inputs and tool calling.
 
 ## 5. Start the Model Services
 
-The following example runs OpenPI, VGGT, and SAM3 on GPUs 0, 1, and 2:
+If the weights are already in a sibling `EMERGE-MoE` checkout, point the services at them from the Harness repository root:
+
+```bash
+export OPENPI_CHECKPOINT="$PWD/../EMERGE-MoE/checkpoints/libero40-7skills-5k-latest"
+export VGGT_CHECKPOINT="$PWD/../EMERGE-MoE/checkpoints/vggt/model.pt"
+export SAM3_CHECKPOINT="$PWD/../EMERGE-MoE/checkpoints/sam3/sam3.pt"
+```
+
+Start the services on available GPUs. Without the overrides above, the script uses the paths from section 3:
 
 ```bash
 conda activate EmergeHarness
 
-PERCEPTION_ENV=EmergeHarness \
-OPENPI_PYTHON="$PWD/training/vla/.venv/bin/python" \
-OPENPI_CONFIG=pi05_base_skill_lora_bank \
-OPENPI_CHECKPOINT="$PWD/checkpoints/libero_7skills_bank" \
-VGGT_CHECKPOINT="$PWD/checkpoints/vggt/model.pt" \
-SAM3_CHECKPOINT="$PWD/checkpoints/sam3/sam3.pt" \
 OPENPI_GPU=0 VGGT_GPU=1 SAM3_GPU=2 \
-OPENPI_PORT=8000 VGGT_PORT=8001 SAM3_PORT=8002 \
-XLA_PYTHON_CLIENT_PREALLOCATE=false \
-bash scripts/model_server/start_external_model_servers.sh \
-  --services openpi,vggt,sam3
+  bash scripts/model_server/start_external_model_servers.sh --services openpi,vggt,sam3
 ```
 
 Check all three services from another terminal:
@@ -136,23 +142,17 @@ curl --noproxy '*' http://127.0.0.1:8002/healthz
 
 Begin evaluation only after all services report `ready`. Restart OpenPI after changing the checkpoint.
 
-## 6. Run a Minimal Evaluation
+## 6. Run a Collection Smoke Test
 
-Run all commands from the repository root with the `EmergeHarness` environment active.
+Run from the repository root with `EmergeHarness` active. `--collect` records VLA phases and sends them for automatic review. A kept clip enters the training view only after the simulator confirms task success. Omit `--collect` for evaluation only.
 
 ### LIBERO Standard
 
 ```bash
 MUJOCO_GL=egl python scripts/Libero_eval/eval_libero_agent.py \
   --agent-config dev/agent.local.json \
-  --driver-config dev/libero_agent_eval.json \
-  --profile-path robot/profiles/libero_7skills_mujoco.md \
-  --suite libero_object \
-  --task-ids 0 \
-  --trials-per-task 1 \
-  --workers 1 \
-  --seed 7 \
-  --record-video \
+  --suite libero_object --task-ids 0 --seed 7 \
+  --collect --record-video \
   --output-dir artifacts/libero_agent_eval/smoke
 ```
 
@@ -161,18 +161,22 @@ MUJOCO_GL=egl python scripts/Libero_eval/eval_libero_agent.py \
 ```bash
 MUJOCO_GL=egl python scripts/LiberoPlus_eval/eval_libero_plus_agent.py \
   --agent-config dev/agent.local.json \
-  --driver-config dev/libero_plus_eval.json \
-  --profile-path robot/profiles/libero_plus_mujoco.md \
-  --dimension camera_viewpoints \
-  --count 1 \
-  --trials-per-task 1 \
-  --workers 1 \
-  --seed 7 \
-  --record-video \
+  --dimension camera_viewpoints --count 1 --seed 7 \
+  --collect --record-video \
   --output-dir artifacts/libero_plus_agent_eval/smoke
 ```
 
-Each output directory contains `evaluation_plan.json`, `results.jsonl`, `summary.json`, per-episode logs, and optional videos.
+Check `results.jsonl` for the task outcome and `collection/clips/` for retained HDF5 clips, annotations, and previews. `--collect-root` overrides the default `<output-dir>/collection`. After the Standard smoke test retains a clip, validate the training inputs:
+
+```bash
+COLLECTION=artifacts/libero_agent_eval/smoke/collection
+training/vla/.venv/bin/python training/vla/scripts/convert_libero_hdf5.py \
+  --hdf5-root "$COLLECTION/train/hdf5" \
+  --annotations-dir "$COLLECTION/train/annotations" \
+  --suites libero_object --validate-only
+```
+
+To convert to LeRobot, replace `--validate-only` with `--repo-id libero_collected --output-root <new-directory>`. For other runs, use the suites present under `train/annotations/`.
 
 To resume an interrupted run, repeat the same command and output directory with `--resume`.
 
