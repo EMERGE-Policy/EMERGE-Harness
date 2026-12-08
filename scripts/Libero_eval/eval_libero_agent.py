@@ -39,12 +39,9 @@ from robot.mujoco_simulation.scene_io import (  # noqa: E402
     load_robot_state_doc,
     save_robot_state_doc,
 )
-from robot.wam.protocol import WAM_SERVICE  # noqa: E402
-
 DEFAULT_DRIVER_CONFIG = REPO_ROOT / "dev/libero_agent_eval.json"
 DEFAULT_LIBERO_SOURCE = REPO_ROOT / "third_party/openpi/third_party/libero"
-DEFAULT_VLA_PROFILE = REPO_ROOT / "robot/profiles/libero_7skills_mujoco.md"
-DEFAULT_WAM_PROFILE = REPO_ROOT / "robot/profiles/libero_wam_mujoco.md"
+DEFAULT_VLA_PROFILE = REPO_ROOT / "robot/profiles/libero_mujoco.md"
 SUITES = ("libero_spatial", "libero_object", "libero_goal", "libero_10")
 MAX_STEPS = {
     "libero_spatial": 620,
@@ -79,14 +76,12 @@ def _utc_now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
-def _runtime_environment(policy_backend: str | None = None) -> dict[str, str]:
+def _runtime_environment() -> dict[str, str]:
     """Build the environment inherited by evaluation subprocesses."""
     runtime_env = dict(os.environ)
     runtime_env.setdefault("MUJOCO_GL", "egl")
     runtime_env["NO_COLOR"] = "1"
     runtime_env["TERM"] = "dumb"
-    if policy_backend is not None:
-        runtime_env["EMERGE_HARNESS_BACKEND"] = policy_backend
     return runtime_env
 
 
@@ -126,14 +121,11 @@ def _display_path(path: Path) -> str:
 def _policy_profile_path(
     base_config: dict[str, Any],
     *,
-    policy_backend: str,
     override: Path | None,
 ) -> Path:
     """Select exactly one profile for a reproducible formal evaluation."""
     if override is not None:
         selected = _resolve_path(override)
-    elif policy_backend == "wam":
-        selected = DEFAULT_WAM_PROFILE.resolve()
     else:
         configured = base_config.get("profile_path")
         selected = _resolve_path(configured) if configured else DEFAULT_VLA_PROFILE.resolve()
@@ -161,10 +153,6 @@ def _write_evaluation_plan(
         "start_trial": args.start_trial,
         "seed": args.seed,
         "episode_keys": [spec["key"] for spec in specs],
-        "policy_backend": args.policy_backend,
-        "wam_conditioning_mode": (
-            args.wam_conditioning_mode if args.policy_backend == "wam" else None
-        ),
         "profile_path": _display_path(profile_path),
         "profile_sha256": _sha256_file(profile_path),
         "driver_config_path": _display_path(driver_config_path),
@@ -176,7 +164,7 @@ def _write_evaluation_plan(
         previous = {key: existing.get(key) for key in stable_plan}
         if previous != stable_plan:
             raise ValueError(
-                "resume arguments, policy backend, or profile do not match "
+                "resume arguments or profile do not match "
                 "evaluation_plan.json; use the original settings or a new output directory"
             )
     _atomic_write_json(
@@ -358,8 +346,6 @@ def _episode_driver_config(
     episode_dir: Path,
     max_action_steps: int,
     num_steps_wait: int,
-    wam_conditioning_mode: str,
-    policy_backend: str,
     profile_path: Path,
     record_video: bool,
     stream_manifest_path: Path | None = None,
@@ -368,9 +354,7 @@ def _episode_driver_config(
 ) -> tuple[dict[str, Any], Path]:
     config = copy.deepcopy(base_config)
     if discovery:
-        # Policy clients in the controller scan the same ports as the agent.
-        for backend in ("vla", "wam"):
-            config.setdefault(backend, {})["discovery"] = dict(discovery)
+        config.setdefault("vla", {})["discovery"] = dict(discovery)
     if collection:
         config["collection"] = {**dict(config.get("collection") or {}), **collection}
     config["workspace"] = str((episode_dir / "workspace").resolve())
@@ -382,15 +366,8 @@ def _episode_driver_config(
     )
     vla_config = config.setdefault("vla", {})
     vla_config["stop_on_success"] = True
-    if policy_backend == "wam":
-        wam_config = config.setdefault("wam", {})
-        wam_config["stop_on_success"] = True
-        wam_config["task_instruction"] = spec["instruction"]
-        wam_config["conditioning_mode"] = wam_conditioning_mode
-        wam_config["lock_conditioning_mode"] = True
     config["evaluation"] = {
         **dict(config.get("evaluation") or {}),
-        "policy_backend": policy_backend,
         "initial_state": spec["initial_state"],
         "seed": spec["seed"],
         "num_steps_wait": num_steps_wait,
@@ -401,10 +378,6 @@ def _episode_driver_config(
             "task_id": spec["task_id"],
             "trial": spec["trial"],
             "seed": spec["seed"],
-            "policy_backend": policy_backend,
-            "wam_conditioning_mode": (
-                wam_conditioning_mode if policy_backend == "wam" else None
-            ),
             "profile_path": _display_path(profile_path),
             "profile_sha256": _sha256_file(profile_path),
         },
@@ -662,7 +635,6 @@ def _agent_feedback_prompt(
     *,
     status: dict[str, Any],
     max_action_steps: int,
-    policy_backend: str,
 ) -> str:
     action_steps = int(status.get("action_steps", 0))
     remaining_steps = max(0, max_action_steps - action_steps)
@@ -674,8 +646,7 @@ def _agent_feedback_prompt(
         f"{remaining_steps} remaining.\n\n"
         "Inspect the latest ROBOT_STATE.md and ACTION.md before acting. "
         "Do not merely repeat the previous completion summary. "
-        f"Continue with the selected policy backend ({policy_backend}) when "
-        "model-backed control is appropriate. "
+        "Continue with VLA control when model-backed control is appropriate. "
         "Use execute_robot_action to make further progress, and do not finish until "
         "robots.libero_mujoco.success in ROBOT_STATE.md is true."
     )
@@ -830,7 +801,6 @@ def _run_episode(
     stream_path = _stream_manifest_path(attempt_dir) if board is not None else None
     profile_path = _policy_profile_path(
         base_driver_config,
-        policy_backend=args.policy_backend,
         override=args.profile_path,
     )
     episode_driver_config, driver_config_path = _episode_driver_config(
@@ -839,8 +809,6 @@ def _run_episode(
         episode_dir=attempt_dir,
         max_action_steps=max_action_steps,
         num_steps_wait=args.num_steps_wait,
-        wam_conditioning_mode=args.wam_conditioning_mode,
-        policy_backend=args.policy_backend,
         profile_path=profile_path,
         record_video=args.record_video,
         stream_manifest_path=stream_path,
@@ -874,10 +842,7 @@ def _run_episode(
     watchdog_log = watchdog_log_path.open("w", encoding="utf-8")
     agent_log = agent_log_path.open("w", encoding="utf-8")
 
-    runtime_env = _runtime_environment(args.policy_backend)
-    if args.policy_backend == "wam":
-        runtime_env["EMERGE_WAM_CONDITIONING_MODE"] = args.wam_conditioning_mode
-        runtime_env["EMERGE_WAM_TASK_INSTRUCTION"] = spec["instruction"]
+    runtime_env = _runtime_environment()
     try:
         watchdog_command = [
             args.watchdog_python,
@@ -937,7 +902,7 @@ def _run_episode(
             if reason is not None:
                 success = reason == "success"
                 termination_reason = reason
-                if collecting and agent.poll() is None:
+                if success and collecting and agent.poll() is None:
                     # Let the agent finish its turn so its data reviewer closes
                     # the last phase and reviews every queued clip.
                     collection_wait_timed_out = not _wait_for_agent_exit(
@@ -992,7 +957,6 @@ def _run_episode(
                         spec["instruction"],
                         status=status,
                         max_action_steps=max_action_steps,
-                        policy_backend=args.policy_backend,
                     ),
                     session_id=session_id,
                     workspace=workspace,
@@ -1028,10 +992,6 @@ def _run_episode(
         "trial": spec["trial"],
         "seed": spec["seed"],
         "instruction": spec["instruction"],
-        "policy_backend": args.policy_backend,
-        "wam_conditioning_mode": (
-            args.wam_conditioning_mode if args.policy_backend == "wam" else None
-        ),
         "profile_path": _display_path(profile_path),
         "profile_sha256": _sha256_file(profile_path),
         "success": success,
@@ -1256,7 +1216,6 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--agent-config", type=Path, default=None)
     parser.add_argument("--agent-python", default=sys.executable)
     parser.add_argument("--watchdog-python", default=sys.executable)
-    parser.set_defaults(policy_backend="vla", wam_conditioning_mode="task")
     parser.add_argument(
         "--profile-path",
         type=Path,
@@ -1395,7 +1354,6 @@ def main() -> int:
         )
         profile_path = _policy_profile_path(
             base_driver_config,
-            policy_backend=args.policy_backend,
             override=args.profile_path,
         )
         _write_evaluation_plan(
@@ -1414,7 +1372,7 @@ def main() -> int:
     print(
         f"Prepared {len(specs)} episode(s): suites={suite_names}, "
         f"tasks={task_ids_text}, trials_per_task={trials_per_task}, "
-        f"workers={args.workers}, policy={args.policy_backend}"
+        f"workers={args.workers}"
     )
     print(
         f"Profile: {_display_path(profile_path)} "
@@ -1433,8 +1391,7 @@ def main() -> int:
         return 0
 
     if (
-        args.policy_backend == "vla"
-        and not args.skip_policy_server_check
+        not args.skip_policy_server_check
         and not _server_is_ready(OPENPI, agent_config=args.agent_config)
     ):
         parser.error(
@@ -1442,17 +1399,6 @@ def main() -> int:
             "start scripts/model_server/start_external_model_servers.sh --services openpi first or pass "
             "--skip-policy-server-check"
         )
-    if (
-        args.policy_backend == "wam"
-        and not args.skip_wam_server_check
-        and not _server_is_ready(WAM_SERVICE, agent_config=args.agent_config)
-    ):
-        parser.error(
-            "WAM policy server is not reachable through discovery; "
-            "start external_model_server/cosmos_policy_server.py first or pass "
-            "--skip-wam-server-check"
-        )
-
     completed = _read_results(results_path)
     if explicit_retries:
         _backup_explicit_retries(results_path, args.retry_episodes_file, explicit_retries)

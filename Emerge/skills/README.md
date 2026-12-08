@@ -47,4 +47,3 @@ The skill format and metadata structure follow OpenClaw's conventions to maintai
 | `memory` | Persistent text and image memory (always loaded) |
 | `attach` | Rule-based robot control (geometry-driven motion primitives) |
 | `vla` | VLA policy control (natural language instructions) |
-| `wam` | Cosmos Policy WAM control (bounded action chunks) |

@@ -143,7 +143,7 @@ The output contains `params/`, `assets/`, and `expert_manifest.json`. Bank const
 
 `expert_manifest.json` defines the available experts and adapter mapping. The evaluation profile's `vla-skills` block defines the corresponding semantics, preconditions, completion criteria, and recovery rules. Every loaded expert requires a matching `bank_skill` entry.
 
-The default profiles are [LIBERO](../../robot/profiles/libero_7skills_mujoco.md) and [LIBERO-Plus](../../robot/profiles/libero_plus_mujoco.md). Restart OpenPI and the evaluator after changing the bank or profile.
+The default profiles are [LIBERO](../../robot/profiles/libero_mujoco.md) and [LIBERO-Plus](../../robot/profiles/libero_plus_mujoco.md). Restart OpenPI and the evaluator after changing the bank or profile.
 
 Related guides:
 

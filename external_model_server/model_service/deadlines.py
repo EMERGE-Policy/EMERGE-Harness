@@ -1,4 +1,4 @@
-"""Timeout contexts for the Python 3.10 Cosmos and newer perception environments."""
+"""Timeout contexts shared by Python 3.10 and newer service environments."""
 
 import sys
 

@@ -18,9 +18,11 @@ from openpi.shared import normalize
 from openpi.training import config as _config
 from openpi.training import data_loader as _data_loader
 from openpi.training import optimizer as _optimizer
-from openpi.training.skill_taxonomy import annotation_skills, skill_name
 from openpi.training import utils as training_utils
 from openpi.training import weight_loaders
+from openpi.training.skill_taxonomy import annotation_skills
+from openpi.training.skill_taxonomy import skill_name
+
 
 def _remove_string_fields(data: dict) -> dict:
     """Drop prompt/task strings before accumulating numeric normalization stats."""
@@ -40,7 +42,7 @@ def parse_args() -> argparse.Namespace:
         "--annotations",
         type=Path,
         default=Path("data_split_json/libero_lerobot.json"),
-        help="AtomicVLA JSON used only to select frames for the requested skill.",
+        help="Skill annotation JSON used only to select frames for the requested skill.",
     )
     parser.add_argument(
         "--augment-dataset-root",

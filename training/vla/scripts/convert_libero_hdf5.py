@@ -18,7 +18,6 @@ import sys
 import h5py
 import numpy as np
 
-# Prefer this checkout even when invoking the script using the old AtomicVLA venv.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from openpi.training.skill_taxonomy import resolve_skills, skill_name, validate_skills

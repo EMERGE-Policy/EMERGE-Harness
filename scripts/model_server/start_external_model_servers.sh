@@ -9,8 +9,6 @@ CONDA_BIN="${CONDA_BIN:-conda}"
 OPENPI_ENV="${OPENPI_ENV:-pi05_server}"
 OPENPI_PYTHON="${OPENPI_PYTHON-${REPO_ROOT}/training/vla/.venv/bin/python}"
 PERCEPTION_ENV="${PERCEPTION_ENV:-EmergeHarness}"
-WAM_ENV="${WAM_ENV:-cosmos-policy}"
-WAM_PYTHON="${WAM_PYTHON:-}"
 PORT_CHECK_PYTHON="${PORT_CHECK_PYTHON:-}"
 
 SERVICES="${SERVICES:-openpi,vggt,sam3}"
@@ -20,12 +18,10 @@ MODEL_QUEUE_CAPACITY="${MODEL_QUEUE_CAPACITY:-64}"
 MODEL_SHUTDOWN_TIMEOUT="${MODEL_SHUTDOWN_TIMEOUT:-30}"
 VGGT_PORT="${VGGT_PORT:-8001}"
 SAM3_PORT="${SAM3_PORT:-8002}"
-WAM_PORT="${WAM_PORT:-8003}"
 
 OPENPI_GPU="${OPENPI_GPU:-0}"
 VGGT_GPU="${VGGT_GPU:-1}"
 SAM3_GPU="${SAM3_GPU:-2}"
-WAM_GPU="${WAM_GPU:-0}"
 
 OPENPI_CONFIG="${OPENPI_CONFIG:-pi05_base_skill_lora_bank}"
 OPENPI_CHECKPOINT="${OPENPI_CHECKPOINT:-${REPO_ROOT}/checkpoints/libero_7skills_bank}"
@@ -39,21 +35,8 @@ SAM3_BATCH_WAIT_MS="${SAM3_BATCH_WAIT_MS:-0}"
 SAM3_MICROBATCH_VIEWS="${SAM3_MICROBATCH_VIEWS:-2}"
 SAM3_MICROBATCH_PROMPTS="${SAM3_MICROBATCH_PROMPTS:-2}"
 SAM3_OOM_RETRIES="${SAM3_OOM_RETRIES:-8}"
-WAM_MAX_BATCH_SIZE="${WAM_MAX_BATCH_SIZE:-1}"
-WAM_BATCH_WAIT_MS="${WAM_BATCH_WAIT_MS:-10}"
 VGGT_CHECKPOINT="${VGGT_CHECKPOINT:-${REPO_ROOT}/checkpoints/vggt/model.pt}"
 SAM3_CHECKPOINT="${SAM3_CHECKPOINT:-${REPO_ROOT}/checkpoints/sam3/sam3.pt}"
-WAM_POLICY_CHECKPOINT="${WAM_POLICY_CHECKPOINT:-${REPO_ROOT}/checkpoints/cosmos-policy/Cosmos-Policy-LIBERO-Predict2-2B.pt}"
-WAM_BASE_MODEL_DIR="${WAM_BASE_MODEL_DIR:-${REPO_ROOT}/checkpoints/cosmos-policy/Cosmos-Predict2-2B-Video2World}"
-WAM_DATASET_STATS="${WAM_DATASET_STATS:-${REPO_ROOT}/checkpoints/cosmos-policy/libero_dataset_statistics.json}"
-WAM_T5_EMBEDDINGS="${WAM_T5_EMBEDDINGS:-${REPO_ROOT}/checkpoints/cosmos-policy/libero_t5_embeddings.pkl}"
-WAM_CONFIG_FILE="${WAM_CONFIG_FILE:-cosmos_policy/config/config.py}"
-WAM_PYTHONPATH="${WAM_PYTHONPATH:-${REPO_ROOT}/third_party/cosmos-policy}"
-WAM_EMBEDDING_MODE="${WAM_EMBEDDING_MODE:-cache-only}"
-WAM_GENERATED_T5_CACHE="${WAM_GENERATED_T5_CACHE:-${REPO_ROOT}/artifacts/t5_embeddings/generated.pkl}"
-T5_MODEL_NAME_OR_PATH="${T5_MODEL_NAME_OR_PATH:-google-t5/t5-11b}"
-T5_MODEL_REVISION="${T5_MODEL_REVISION:-main}"
-T5_CACHE_DIR="${T5_CACHE_DIR:-${HF_HOME:-}}"
 
 export XLA_PYTHON_CLIENT_PREALLOCATE="${XLA_PYTHON_CLIENT_PREALLOCATE:-false}"
 
@@ -71,8 +54,8 @@ Start selected external model services.
 
 Command-line options:
   --services LIST   Comma-separated services to start. Accepted values:
-                    openpi, vggt, sam3, cosmos, all
-                    Aliases: vla=openpi, wam=cosmos
+                    openpi, vggt, sam3, all
+                    Alias: vla=openpi
                     Overrides the SERVICES environment variable.
   -h, --help        Show this help message and exit.
 
@@ -127,48 +110,12 @@ SAM3:
   SAM3_MICROBATCH_PROMPTS       Text queries per image input (default: 2)
   SAM3_OOM_RETRIES              Bounded OOM recovery budget (default: 8)
 
-Cosmos Policy WAM:
-  WAM_MAX_BATCH_SIZE            Maximum worker requests per batch (default: 1)
-  WAM_BATCH_WAIT_MS             Maximum batch collection time in ms (default: 10)
-  WAM_ENV                       Conda environment (default: cosmos-policy)
-  WAM_PYTHON                    Direct Python executable; bypasses WAM_ENV
-                                (default: empty)
-  WAM_PORT                      Service port (default: 8003)
-  WAM_GPU                       CUDA_VISIBLE_DEVICES (default: 0)
-  WAM_POLICY_CHECKPOINT         Policy checkpoint
-                                (default: <repo>/checkpoints/cosmos-policy/
-                                Cosmos-Policy-LIBERO-Predict2-2B.pt)
-  WAM_BASE_MODEL_DIR            Cosmos Predict2 base-model directory
-                                (default: <repo>/checkpoints/cosmos-policy/
-                                Cosmos-Predict2-2B-Video2World)
-  WAM_DATASET_STATS             LIBERO dataset statistics file
-                                (default: <repo>/checkpoints/cosmos-policy/
-                                libero_dataset_statistics.json)
-  WAM_T5_EMBEDDINGS             Pre-generated T5 embedding cache
-                                (default: <repo>/checkpoints/cosmos-policy/
-                                libero_t5_embeddings.pkl)
-  WAM_CONFIG_FILE               Cosmos Policy config, relative to
-                                WAM_PYTHONPATH when not absolute
-                                (default: cosmos_policy/config/config.py)
-  WAM_PYTHONPATH                Cosmos Policy source directory
-                                (default: <repo>/third_party/cosmos-policy)
-  WAM_EMBEDDING_MODE            T5 embedding mode (default: cache-only)
-  WAM_GENERATED_T5_CACHE        Writable generated-embedding cache
-                                (default: <repo>/artifacts/t5_embeddings/
-                                generated.pkl)
-  T5_MODEL_NAME_OR_PATH         T5 model name or path
-                                (default: google-t5/t5-11b)
-  T5_MODEL_REVISION             T5 model revision (default: main)
-  T5_CACHE_DIR                  Hugging Face/T5 cache directory
-                                (default: HF_HOME when set, otherwise empty)
-
 JAX:
   XLA_PYTHON_CLIENT_PREALLOCATE Allow JAX GPU-memory preallocation
                                 (default: false)
 
 Examples:
   bash scripts/model_server/start_external_model_servers.sh
-  bash scripts/model_server/start_external_model_servers.sh --services cosmos
   OPENPI_MAX_BATCH_SIZE=8 VGGT_MAX_BATCH_SIZE=4 \
     bash scripts/model_server/start_external_model_servers.sh \
       --services openpi,vggt
@@ -206,7 +153,7 @@ normalize_services() {
         return 2
     fi
     if [[ ",${raw}," == *,all,* ]]; then
-        echo "openpi,vggt,sam3,cosmos"
+        echo "openpi,vggt,sam3"
         return
     fi
 
@@ -216,9 +163,8 @@ normalize_services() {
     IFS=',' read -r -a requested <<< "${raw}"
     for service in "${requested[@]}"; do
         [[ "${service}" == "vla" ]] && service="openpi"
-        [[ "${service}" == "wam" ]] && service="cosmos"
         case "${service}" in
-            openpi|vggt|sam3|cosmos) ;;
+            openpi|vggt|sam3) ;;
             *)
                 echo "Unknown service: ${service}" >&2
                 return 2
@@ -238,15 +184,6 @@ SERVICES="$(normalize_services "${SERVICES}")"
 
 service_enabled() {
     [[ ",${SERVICES}," == *,"$1",* ]]
-}
-
-require_path() {
-    local name="$1"
-    local path="$2"
-    if [[ ! -e "${path}" ]]; then
-        echo -e "${RED}✗ ${name} not found: ${path}${RESET}" >&2
-        return 1
-    fi
 }
 
 cleanup() {
@@ -300,9 +237,6 @@ check_port() {
     if [[ -z "${python_bin}" ]]; then
         python_bin="$(command -v python3 || command -v python || true)"
     fi
-    if [[ -z "${python_bin}" && -n "${WAM_PYTHON}" ]]; then
-        python_bin="${WAM_PYTHON}"
-    fi
     if [[ -z "${python_bin}" || ! -x "${python_bin}" ]]; then
         echo -e "${RED}✗ Cannot check ${name} port: set PORT_CHECK_PYTHON to an executable Python${RESET}" >&2
         return 1
@@ -351,41 +285,6 @@ start_server_with_python() {
     PIDS+=("$!")
 }
 
-start_server_in_directory() {
-    local name="$1"
-    local conda_env="$2"
-    local visible_devices="$3"
-    local working_directory="$4"
-    shift 4
-
-    echo "Starting ${name} (conda=${conda_env}, CUDA_VISIBLE_DEVICES=${visible_devices}, cwd=${working_directory})"
-    (
-        cd "${working_directory}"
-        CUDA_VISIBLE_DEVICES="${visible_devices}" exec setsid \
-            "${CONDA_BIN}" run --no-capture-output -n "${conda_env}" "$@"
-    ) &
-    PIDS+=("$!")
-}
-
-start_server_with_python_in_directory() {
-    local name="$1"
-    local python_bin="$2"
-    local visible_devices="$3"
-    local working_directory="$4"
-    shift 4
-
-    if [[ ! -x "${python_bin}" ]]; then
-        echo -e "${RED}✗ ${name} Python is not executable: ${python_bin}${RESET}" >&2
-        return 1
-    fi
-    echo "Starting ${name} (python=${python_bin}, CUDA_VISIBLE_DEVICES=${visible_devices}, cwd=${working_directory})"
-    (
-        cd "${working_directory}"
-        CUDA_VISIBLE_DEVICES="${visible_devices}" exec setsid "$@"
-    ) &
-    PIDS+=("$!")
-}
-
 wait_for_server_exit() {
     local pid
     while true; do
@@ -415,19 +314,6 @@ fi
 if service_enabled sam3; then
     check_port "SAM3" "${SAM3_PORT}"
 fi
-if service_enabled cosmos; then
-    check_port "Cosmos WAM" "${WAM_PORT}"
-    require_path "WAM policy checkpoint" "${WAM_POLICY_CHECKPOINT}"
-    require_path "WAM base model directory" "${WAM_BASE_MODEL_DIR}"
-    require_path "WAM dataset statistics" "${WAM_DATASET_STATS}"
-    require_path "WAM T5 embeddings" "${WAM_T5_EMBEDDINGS}"
-    if [[ "${WAM_CONFIG_FILE}" = /* ]]; then
-        require_path "WAM config file" "${WAM_CONFIG_FILE}"
-    else
-        require_path "WAM config file" "${WAM_PYTHONPATH}/${WAM_CONFIG_FILE}"
-    fi
-fi
-
 if service_enabled openpi; then
     openpi_command=(
         "${OPENPI_PYTHON:-python}" -m external_model_server.openpi_server
@@ -492,52 +378,9 @@ if service_enabled sam3; then
         --shutdown-timeout "${MODEL_SHUTDOWN_TIMEOUT}"
 fi
 
-if service_enabled cosmos; then
-    wam_command=(
-        env
-        "PYTHONNOUSERSITE=1"
-        "PYTHONPATH=${REPO_ROOT}:${WAM_PYTHONPATH}${PYTHONPATH:+:${PYTHONPATH}}"
-        "${WAM_PYTHON:-python}" -m external_model_server.cosmos_policy_server
-        --policy-checkpoint "${WAM_POLICY_CHECKPOINT}"
-        --base-model-dir "${WAM_BASE_MODEL_DIR}"
-        --dataset-stats "${WAM_DATASET_STATS}"
-        --t5-embeddings "${WAM_T5_EMBEDDINGS}"
-        --embedding-mode "${WAM_EMBEDDING_MODE}"
-        --generated-t5-cache "${WAM_GENERATED_T5_CACHE}"
-        --t5-model-name-or-path "${T5_MODEL_NAME_OR_PATH}"
-        --t5-revision "${T5_MODEL_REVISION}"
-        --config-file "${WAM_CONFIG_FILE}"
-        --host 127.0.0.1
-        --port "${WAM_PORT}"
-        --max-batch-size "${WAM_MAX_BATCH_SIZE}"
-        --batch-wait-ms "${WAM_BATCH_WAIT_MS}"
-        --queue-capacity "${MODEL_QUEUE_CAPACITY}"
-        --shutdown-timeout "${MODEL_SHUTDOWN_TIMEOUT}"
-    )
-    if [[ -n "${T5_CACHE_DIR}" ]]; then
-        wam_command+=(--t5-cache-dir "${T5_CACHE_DIR}")
-    fi
-    if [[ -n "${WAM_PYTHON}" ]]; then
-        start_server_with_python_in_directory \
-            "Cosmos WAM server :${WAM_PORT}" \
-            "${WAM_PYTHON}" \
-            "${WAM_GPU}" \
-            "${WAM_PYTHONPATH}" \
-            "${wam_command[@]}"
-    else
-        start_server_in_directory \
-            "Cosmos WAM server :${WAM_PORT}" \
-            "${WAM_ENV}" \
-            "${WAM_GPU}" \
-            "${WAM_PYTHONPATH}" \
-            "${wam_command[@]}"
-    fi
-fi
-
 service_enabled openpi && echo "OpenPI health   : http://localhost:${OPENPI_PORT}/healthz"
 service_enabled vggt && echo "VGGT health     : http://localhost:${VGGT_PORT}/healthz"
 service_enabled sam3 && echo "SAM3 health     : http://localhost:${SAM3_PORT}/healthz"
-service_enabled cosmos && echo "Cosmos WAM health: http://localhost:${WAM_PORT}/healthz"
 echo "Press Ctrl+C to stop the selected servers."
 
 set +e

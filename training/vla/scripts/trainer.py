@@ -175,7 +175,7 @@ def init_train_state(config, init_rng, mesh, *, resume: bool):
 
         return traverse_util.unflatten_dict(new_flat)
     if config.initialize_moe_from_dense:
-        # AtomicVLA changes the dense checkpoint topology, so construct its concrete
+        # The MoE variant changes the dense checkpoint topology, so construct its concrete
         # target on CPU before applying the dense-to-MoE mapping.
         with jax.default_device(jax.devices("cpu")[0]):
             model = config.model.create(init_rng)

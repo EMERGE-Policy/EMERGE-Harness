@@ -10,7 +10,7 @@ conda activate EmergeHarness
 MUJOCO_GL=egl python scripts/Libero_eval/eval_libero_agent.py \
   --agent-config dev/agent.local.json \
   --driver-config dev/libero_agent_eval.json \
-  --profile-path robot/profiles/libero_7skills_mujoco.md \
+  --profile-path robot/profiles/libero_mujoco.md \
   --suite libero_object \
   --task-ids 0 \
   --trials-per-task 1 \
@@ -22,7 +22,7 @@ MUJOCO_GL=egl python scripts/Libero_eval/eval_libero_agent.py \
 
 Use `--dry-run` to generate the evaluation plan without starting simulation. Use `--max-steps 16` for a short execution-path check.
 
-Add `--collect` to collect and review VLA clips. See the [collection smoke test](../../README.md#6-run-a-collection-smoke-test) for the output paths and conversion command.
+Add `--collect` to collect and review VLA clips. See the [trajectory collection guide](../../docs/agent_data_collection.md) for details.
 
 ## Task Selection
 
@@ -37,7 +37,7 @@ Run the complete protocol with:
 MUJOCO_GL=egl python scripts/Libero_eval/eval_libero_agent.py \
   --agent-config dev/agent.local.json \
   --driver-config dev/libero_agent_eval.json \
-  --profile-path robot/profiles/libero_7skills_mujoco.md \
+  --profile-path robot/profiles/libero_mujoco.md \
   --full \
   --workers 4 \
   --seed 7 \

@@ -1,19 +1,17 @@
-# LIBERO-Plus Seven-Skill Full-Phase MuJoCo Embodiment — Pick-Attach Recovery Variant
+# LIBERO-Plus Seven-Skill Full-Phase MuJoCo Embodiment
 
 Driver: `libero_mujoco`
 
-This profile is for the seven-expert LoRA bank trained from the no-gap,
-full-phase LIBERO annotations. It must not be used with the older local-entry
-experts. Each expert owns every control frame in its semantic phase, including
-the coarse approach or transport that precedes contact. The nominal exceptions
-are one optional measured high non-contact source-staging route
-before Pick, one explicitly armed relative-position staging route, and required
-measured post-Pick destination staging when the object being placed is a bowl
-or wine bottle, except for the explicit open-drawer bowl direct-handoff route
-below. A separate bounded recovery
-exception applies to any skill only when structured task verification reports
-that it is unfinished with no meaningful progress; it never rewinds or resets
-the environment.
+This profile defines execution rules for the seven-expert LoRA bank trained on
+no-gap, full-phase LIBERO annotations. Each expert controls its complete
+semantic phase, including the approach or transport preceding contact.
+Geometry-driven motion is limited to explicitly gated routes: optional measured
+high non-contact source staging before Pick, armed relative-position staging,
+and required post-Pick destination staging for bowl or wine-bottle placement,
+except for the open-drawer bowl direct-handoff route below. A bounded recovery
+is permitted only when structured task verification confirms that the active
+skill is unfinished with no meaningful progress; recovery never rewinds or
+resets the environment.
 
 ## Configurable VLA Skills
 

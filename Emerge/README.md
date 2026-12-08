@@ -44,7 +44,7 @@ The TUI and headless CLI are clients of the same `AgentRuntime`. They therefore 
 - Stateful tool-using agent loop with context-window management and persistent sessions.
 - Main-agent `observe_scene` and `view_image` tools for loading workspace images directly into the model context.
 - Workspace-based robot coordination through explicit state, plan, observation, and action files.
-- Geometry-driven motion primitives plus model-policy execution through either VLA or WAM.
+- Geometry-driven motion primitives plus VLA policy execution.
 - Dedicated object-localization and task-verification sub-agents with isolated contexts and tools.
 - Continuous visual monitoring that can interrupt a running robot action when its visible subgoal is achieved.
 - Interactive full-screen terminal UI for human operation.
@@ -336,7 +336,7 @@ use the new scene control protocol. Subsequent scene switches keep both running.
 ## External model services
 
 `/health` discovers self-described services on local ports 8000–8099, including
-OpenPI, Cosmos, VGGT, SAM3, and future models. It shows the actual service name,
+OpenPI, VGGT, SAM3, and future models. It shows the actual service name,
 endpoint, and readiness; `/details` also shows the model and instance ID.
 Only the configured local port range is scanned.
 
@@ -450,20 +450,13 @@ The main agent registers these tools:
 | `delegate_subagent` | Run a registered specialist sub-agent |
 | `execute_robot_action` | Validate, enqueue, monitor, and await a robot action |
 
-Built-in skills define operating procedures for planning, progress reporting, memory, object localization, task verification, geometric attachment, VLA control, and WAM control. Workspace-local skills can be added under `<workspace>/skills/<name>/SKILL.md`.
+Built-in skills define operating procedures for planning, progress reporting, memory, object localization, task verification, geometric attachment, and VLA control. Workspace-local skills can be added under `<workspace>/skills/<name>/SKILL.md`.
 
-### Robot action backends
+### Robot actions
 
-`execute_robot_action` always exposes geometry-driven actions such as `move_to_pose`, `move_linear`, `set_gripper`, and `follow_arc`. A run may additionally enable one model-policy backend:
+`execute_robot_action` exposes geometry-driven actions such as `move_to_pose`, `move_linear`, `set_gripper`, and `follow_arc`, together with the `vla_execute` model-policy action.
 
-```bash
-EMERGE_HARNESS_BACKEND=vla   # enables vla_execute
-EMERGE_HARNESS_BACKEND=wam   # enables wam_execute
-```
-
-The evaluation launcher normally sets this variable. When a backend is selected, the other model-policy action is rejected, while geometry-driven actions remain available.
-
-For VLA, the agent provides a phase-local natural-language instruction and a step budget. For WAM, the agent provides the next unfinished contact phase; the evaluator separately supplies and locks the task-conditioning mode and full task instruction.
+For VLA execution, the agent provides a phase-local natural-language instruction, a skill route, and a step budget.
 
 Each accepted action is appended to `ACTION.md`. The controller executes it, updates its status, and refreshes `ROBOT_STATE.md`. The tool waits for a terminal action result and participates in runtime cancellation, so a run cannot report clean completion while robot actions remain active.
 
@@ -516,7 +509,7 @@ Emerge connects to external services but does not launch them from inside the pa
 
 - The robot or simulator controller consumes `ACTION.md`, writes results, updates `ROBOT_STATE.md`, and publishes observations.
 - The object-location sub-agent discovers VGGT and SAM3 by their service contracts.
-- VLA and WAM inference are executed by the active controller integration and their model servers.
+- VLA inference is executed by the active controller integration and OpenPI model server.
 
 Use the repository scripts under `scripts/model_server/` and the evaluation guides under `scripts/` to start the required service combination for a task.
 

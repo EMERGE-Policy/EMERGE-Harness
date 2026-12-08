@@ -14,9 +14,12 @@ from openpi.shared import normalize
 from openpi.training import config as _config
 from openpi.training import data_loader as _data_loader
 from openpi.training import optimizer as _optimizer
-from openpi.training.skill_taxonomy import annotation_skills, sampling_weights, skill_name
 from openpi.training import utils as training_utils
 from openpi.training import weight_loaders
+from openpi.training.skill_taxonomy import annotation_skills
+from openpi.training.skill_taxonomy import sampling_weights
+from openpi.training.skill_taxonomy import skill_name
+
 
 def parse_args(*, default_skill: str = "all", default_skill_sampling: str = "balanced") -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)

@@ -111,25 +111,26 @@ Copy the configuration template:
 cp -n dev/agent.example.json dev/agent.local.json
 ```
 
-Set the provider, exact model ID, API base URL, and API key in `dev/agent.local.json`. The agent and its data reviewer share this model, which must support image inputs and tool calling.
+Set the provider, exact model ID, API base URL, and API key in `dev/agent.local.json`. The selected model must support image inputs and tool calling.
 
 ## 5. Start the Model Services
 
-If the weights are already in a sibling `EMERGE-MoE` checkout, point the services at them from the Harness repository root:
-
-```bash
-export OPENPI_CHECKPOINT="$PWD/../EMERGE-MoE/checkpoints/libero40-7skills-5k-latest"
-export VGGT_CHECKPOINT="$PWD/../EMERGE-MoE/checkpoints/vggt/model.pt"
-export SAM3_CHECKPOINT="$PWD/../EMERGE-MoE/checkpoints/sam3/sam3.pt"
-```
-
-Start the services on available GPUs. Without the overrides above, the script uses the paths from section 3:
+The following example starts OpenPI, VGGT, and SAM3 on GPUs 0, 1, and 2 using the repository-local paths from Section 3:
 
 ```bash
 conda activate EmergeHarness
 
+PERCEPTION_ENV=EmergeHarness \
+OPENPI_PYTHON="$PWD/training/vla/.venv/bin/python" \
+OPENPI_CONFIG=pi05_base_skill_lora_bank \
+OPENPI_CHECKPOINT="$PWD/checkpoints/libero_7skills_bank" \
+VGGT_CHECKPOINT="$PWD/checkpoints/vggt/model.pt" \
+SAM3_CHECKPOINT="$PWD/checkpoints/sam3/sam3.pt" \
 OPENPI_GPU=0 VGGT_GPU=1 SAM3_GPU=2 \
-  bash scripts/model_server/start_external_model_servers.sh --services openpi,vggt,sam3
+OPENPI_PORT=8000 VGGT_PORT=8001 SAM3_PORT=8002 \
+XLA_PYTHON_CLIENT_PREALLOCATE=false \
+bash scripts/model_server/start_external_model_servers.sh \
+  --services openpi,vggt,sam3
 ```
 
 Check all three services from another terminal:
@@ -142,17 +143,23 @@ curl --noproxy '*' http://127.0.0.1:8002/healthz
 
 Begin evaluation only after all services report `ready`. Restart OpenPI after changing the checkpoint.
 
-## 6. Run a Collection Smoke Test
+## 6. Run a Minimal Evaluation
 
-Run from the repository root with `EmergeHarness` active. `--collect` records VLA phases and sends them for automatic review. A kept clip enters the training view only after the simulator confirms task success. Omit `--collect` for evaluation only.
+Run all commands from the repository root with the `EmergeHarness` environment active.
 
 ### LIBERO Standard
 
 ```bash
 MUJOCO_GL=egl python scripts/Libero_eval/eval_libero_agent.py \
   --agent-config dev/agent.local.json \
-  --suite libero_object --task-ids 0 --seed 7 \
-  --collect --record-video \
+  --driver-config dev/libero_agent_eval.json \
+  --profile-path robot/profiles/libero_mujoco.md \
+  --suite libero_object \
+  --task-ids 0 \
+  --trials-per-task 1 \
+  --workers 1 \
+  --seed 7 \
+  --record-video \
   --output-dir artifacts/libero_agent_eval/smoke
 ```
 
@@ -161,26 +168,28 @@ MUJOCO_GL=egl python scripts/Libero_eval/eval_libero_agent.py \
 ```bash
 MUJOCO_GL=egl python scripts/LiberoPlus_eval/eval_libero_plus_agent.py \
   --agent-config dev/agent.local.json \
-  --dimension camera_viewpoints --count 1 --seed 7 \
-  --collect --record-video \
+  --driver-config dev/libero_plus_eval.json \
+  --profile-path robot/profiles/libero_plus_mujoco.md \
+  --dimension camera_viewpoints \
+  --count 1 \
+  --trials-per-task 1 \
+  --workers 1 \
+  --seed 7 \
+  --record-video \
   --output-dir artifacts/libero_plus_agent_eval/smoke
 ```
 
-Check `results.jsonl` for the task outcome and `collection/clips/` for retained HDF5 clips, annotations, and previews. `--collect-root` overrides the default `<output-dir>/collection`. After the Standard smoke test retains a clip, validate the training inputs:
-
-```bash
-COLLECTION=artifacts/libero_agent_eval/smoke/collection
-training/vla/.venv/bin/python training/vla/scripts/convert_libero_hdf5.py \
-  --hdf5-root "$COLLECTION/train/hdf5" \
-  --annotations-dir "$COLLECTION/train/annotations" \
-  --suites libero_object --validate-only
-```
-
-To convert to LeRobot, replace `--validate-only` with `--repo-id libero_collected --output-root <new-directory>`. For other runs, use the suites present under `train/annotations/`.
+Each output directory contains `evaluation_plan.json`, `results.jsonl`, `summary.json`, per-episode logs, and optional videos.
 
 To resume an interrupted run, repeat the same command and output directory with `--resume`.
 
-## 7. Train and Build a Bank
+## 7. Collect Reviewed Trajectories (Optional)
+
+Add `--collect` to either evaluation command to record VLA phases and submit them for automatic review. Retained clips enter the training view only after the simulator confirms task success. The collection root defaults to `<output-dir>/collection` and can be changed with `--collect-root`.
+
+See [Trajectory collection and review](docs/agent_data_collection.md) for the collection layout and training-data conversion workflow.
+
+## 8. Train and Build a Bank
 
 Training follows a two-stage procedure:
 

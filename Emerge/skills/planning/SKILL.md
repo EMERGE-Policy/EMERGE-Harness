@@ -32,10 +32,7 @@ Receive actual images before calling `update_plan` with `new_mission` or `replan
 1. **Observe and plan** — on a new task, first call `observe_scene`, inspect the current images, and combine them with the original task instruction. Then call `update_plan` with `update_kind="new_mission"`, the Mission, and a short Main Line of coarse milestones grounded in that scene.
 2. **Recover context** — read `PLAN.md` first every turn and identify the current focus: the Branch Stack top when non-empty, otherwise the Pointer subgoal.
 3. **Bind the target** — keep the current Active Target and Intended Change in mind before choosing an action.
-4. **Act** — work only on the current focus. Choose rule actions or the active model-policy action at execution time according to the embodiment guidance and the needs of the current phase.
-   A `vla_execute` instruction or WAM `phase_instruction` must name only the
-   current focus and must not include future subgoals. The evaluator supplies
-   WAM's complete task instruction separately.
+4. **Act** — work only on the current focus. Choose rule actions or `vla_execute` according to the embodiment guidance and the needs of the current phase. A `vla_execute` instruction must name only the current focus and must not include future subgoals.
 5. **Refresh robot state** — immediately after every `execute_robot_action` result, use `read_file` to read the current `ROBOT_STATE.md`. The copy in the original context is stale once the controller has executed an action. Perform this refresh before any PLAN update, visual verification, subagent call, or next robot action.
 6. **Check terminal state** — apply any environment-specific terminal-success rule first. A confirmed full-mission success ends the execution loop immediately; do not continue reasoning about subgoals or call another tool.
 7. **Reassess** — only when the full mission is not complete, compare the observed change with the current Done Criterion.

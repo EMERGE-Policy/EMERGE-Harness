@@ -365,8 +365,6 @@ def _write_evaluation_plan(
     seed: int,
     selected_task_ids: dict[str, dict[str, list[int]]],
     specs: list[dict[str, Any]],
-    policy_backend: str,
-    wam_conditioning_mode: str,
     driver_config_path: Path,
     profile_path: Path,
     resume: bool,
@@ -379,10 +377,6 @@ def _write_evaluation_plan(
         "start_trial": start_trial,
         "seed": seed,
         "episode_keys": [spec["key"] for spec in specs],
-        "policy_backend": policy_backend,
-        "wam_conditioning_mode": (
-            wam_conditioning_mode if policy_backend == "wam" else None
-        ),
         "profile_path": base._display_path(profile_path),
         "profile_sha256": base._sha256_file(profile_path),
         "driver_config_path": base._display_path(driver_config_path),
@@ -394,7 +388,7 @@ def _write_evaluation_plan(
         previous = {key: existing.get(key) for key in stable_plan}
         if previous != stable_plan:
             raise ValueError(
-                "resume arguments, policy backend, or profile do not match "
+                "resume arguments or profile do not match "
                 "evaluation_plan.json; use the original settings or choose a new "
                 "output directory"
             )
@@ -705,7 +699,6 @@ def main() -> int:
         _validate_bddl_sources(specs)
         profile_path = base._policy_profile_path(
             base_driver_config,
-            policy_backend=args.policy_backend,
             override=args.profile_path,
         )
         _write_evaluation_plan(
@@ -716,8 +709,6 @@ def main() -> int:
             seed=args.seed,
             selected_task_ids=selected_task_ids,
             specs=specs,
-            policy_backend=args.policy_backend,
-            wam_conditioning_mode=args.wam_conditioning_mode,
             driver_config_path=driver_config_path,
             profile_path=profile_path,
             resume=args.resume,
@@ -738,7 +729,6 @@ def main() -> int:
         )
         print(f"  {dimension}: {suite_counts}")
     print(
-        f"Policy: {args.policy_backend} | "
         f"Profile: {base._display_path(profile_path)} "
         f"(sha256={base._sha256_file(profile_path)[:12]}) | Output: {output_dir}"
     )
@@ -756,8 +746,7 @@ def main() -> int:
         return 0
 
     if (
-        args.policy_backend == "vla"
-        and not args.skip_policy_server_check
+        not args.skip_policy_server_check
         and not base._server_is_ready(base.OPENPI, agent_config=args.agent_config)
     ):
         parser.error(
@@ -765,17 +754,6 @@ def main() -> int:
             "start scripts/model_server/start_external_model_servers.sh --services openpi first or pass "
             "--skip-policy-server-check"
         )
-    if (
-        args.policy_backend == "wam"
-        and not args.skip_wam_server_check
-        and not base._server_is_ready(base.WAM_SERVICE, agent_config=args.agent_config)
-    ):
-        parser.error(
-            "WAM policy server is not reachable through discovery; "
-            "start external_model_server/cosmos_policy_server.py first or pass "
-            "--skip-wam-server-check"
-        )
-
     stored_results = base._read_results(results_path)
     if explicit_retries:
         base._backup_explicit_retries(results_path, args.retry_episodes_file, explicit_retries)

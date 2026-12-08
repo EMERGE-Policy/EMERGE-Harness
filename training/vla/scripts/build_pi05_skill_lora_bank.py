@@ -25,12 +25,12 @@ import jax.numpy as jnp
 import numpy as np
 import orbax.checkpoint as ocp
 
-# Use this checkout even when the interpreter belongs to another environment.
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "src"))
 
 from openpi.shared import lora_bank
 from openpi.training import config as _config
-from openpi.training.skill_taxonomy import skill_name, validate_skills
+from openpi.training.skill_taxonomy import skill_name
+from openpi.training.skill_taxonomy import validate_skills
 
 
 def _parse_experts(values: list[str]) -> dict[str, pathlib.Path]:

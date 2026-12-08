@@ -7,7 +7,7 @@ of the phase. ``set_gripper`` frames never enter a clip, and idle time between
 actions produces no frames, so the pieces join directly.
 
 Phases that are certainly not clean never reach review: a phase cut short by
-a timeout, Ctrl+C, reset, step limit or another policy backend; a phase whose
+a timeout, Ctrl+C, reset, step limit or an unsupported action; a phase whose
 VLA calls are interrupted by rule-based re-staging (the attempt before the
 re-staging is a failed one, and the re-staged attempt starts a new phase); and
 a phase with fewer than ``min_vla_steps`` VLA steps.
@@ -115,7 +115,7 @@ class PhaseSegmenter:
         elif action_type in GRIPPER_ACTIONS:
             self._action_kind = "gripper"
         else:
-            # Another policy backend (or an unknown action) breaks continuity.
+            # Any unknown action breaks VLA phase continuity.
             self.close_phase("other_action")
             self._attach_buffer.clear()
             self._action_kind = "other"

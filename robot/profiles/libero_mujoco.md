@@ -1,17 +1,24 @@
-# LIBERO MuJoCo Embodiment
+# LIBERO Seven-Skill Full-Phase MuJoCo Embodiment
 
 Driver: `libero_mujoco`
 
+This profile defines execution rules for the seven-expert LoRA bank trained on
+no-gap, full-phase LIBERO annotations. Each expert controls its complete
+semantic phase, including the approach or transport preceding contact.
+Geometry-driven motion is limited to explicitly gated routes: conditionally
+armed measured high non-contact source staging before Pick, armed
+relative-position staging, and required post-Pick destination staging for bowl
+or wine-bottle placement, except for the open-drawer bowl direct-handoff route
+below. A bounded recovery is permitted only when structured task verification
+confirms that the active skill is unfinished with no meaningful progress;
+recovery never rewinds or resets the environment.
+
 ## Configurable VLA Skills
 
-This block is the authoritative semantic-to-bank mapping and local completion
-configuration. The loaded server manifest determines which adapters exist.
-Only routes whose `bank_skill` is loaded may be used. Keep the existing skill
-guidance below; append new definitions here when adding experts. If a general
-example below assumes a legacy shared adapter, this block takes precedence.
-The `instruction` fields are grammar examples, not fixed object targets.
-Unknown or visually uncertain states do not prove completion. Step-budget
-exhaustion is not semantic success and does not itself authorize stopping.
+The loaded bank manifest determines which adapters exist. The definitions
+below are the authoritative semantic-to-bank mapping. The `instruction` value
+is a grammar example; replace its object and relation with the current task
+while keeping the instruction atomic.
 
 ```vla-skills
 {
@@ -19,1154 +26,1330 @@ exhaustion is not semantic success and does not itself authorize stopping.
   "skills": {
     "pick": {
       "bank_skill": "pick",
-      "purpose": "Grasp and lift the intended movable object.",
-      "preconditions": "The target identity is established and an approach is feasible.",
+      "purpose": "Approach, grasp, and securely lift the intended movable object from the current episode or previous-phase state.",
+      "preconditions": "The target identity is established, the gripper is empty, and the requested object is available to grasp. At a normal task-start state with a clear unambiguous target, call Pick directly. Use one measured high non-contact source-staging route only when a documented staging trigger is present.",
       "instruction": "pick up the target object",
       "completion": "The named object is securely held between the gripper fingers, is no longer supported by its original surface, and has visible lift clearance. Contact, dragging, or an empty closed gripper does not count.",
-      "recovery": "Check identity and holding evidence; follow the existing Pick recovery rules without unnecessary release."
+      "recovery": "Run Pick first for 60 steps and verify immediately. If the object is securely lifted, advance to the next phase without another Pick call. While fresh verification positively shows meaningful correct-target approach, engagement, gripper closure, or lift progress but the object is not yet securely lifted, continue Pick in 25-30 step chunks and verify after every chunk, up to 180 cumulative Pick steps for that attempt. When temporal progress is uncertain only because no matched pre-action view exists, the next chunk is allowed if the fresh current view positively shows the correct target, local gripper alignment or engagement, continued source support, and no wrong-object or hazardous contact. Verified progress none ends only the current Pick attempt; it does not end the Pick phase and does not authorize another Pick from the unchanged contact pose. Confirm a supported target and an empty, disengaged gripper, open the verified-empty gripper if needed, freshly localize, complete a materially changed high non-contact staging relocation, and begin another fresh 60-step Pick attempt. Repeat this attempt-reset-restage cycle until secure lift, an affirmative unrecoverable hazard, or the episode action/time budget. Never open or perform staging relocation when holding or snag state is uncertain. The sole motion exception is the guarded vertical Pick contact-disambiguation probe defined below; it preserves gripper state and is not staging."
     },
     "place": {
       "bank_skill": "place",
-      "purpose": "Place the held target at the requested destination.",
-      "preconditions": "The intended object is securely held and the destination is identified.",
-      "instruction": "place the target object into the container",
-      "completion": "The intended carried object has been released and is stably supported by, on, or inside the requested destination. Hovering or an outside drop does not count.",
-      "recovery": "Check holding, target relation and visible progress; use the existing bounded stalled-Place recovery."
+      "purpose": "Transport the held object from the post-Pick state to an ordinary destination, align it, lower it, release it, and settle the phase.",
+      "preconditions": "The intended object is securely held and the requested ordinary destination or spatial relation is identified.",
+      "instruction": "place the target object in the destination",
+      "completion": "The intended object has been released and is stably supported by, on, or inside the requested destination or relation. Hovering, an outside drop, or a still-held object does not count.",
+      "recovery": "If verification reports meaningful placement progress, continue Place. For verified no progress, use one bounded relocation-and-rerun cycle. At a front- or side-opening fixture, prefer the grounded outward-retreat recovery below; it does not require whole-fixture segmentation when a valid exterior anchor or documented approach direction exists."
+    },
+    "push": {
+      "bank_skill": "push",
+      "purpose": "Approach the plate from the current episode state, establish contact, and push it along its support to the requested relation.",
+      "preconditions": "The task explicitly requests pushing the plate to the front of the flat stove and the gripper is empty. No local pre-push pose is required.",
+      "instruction": "push the plate to the front of the flat stove",
+      "completion": "The plate has moved along its support to the requested region in front of the flat stove. Grasping, lifting, or merely touching the plate does not count.",
+      "recovery": "Continue Push only while verification reports meaningful progress. If it reports unfinished with no progress and confirms an empty gripper, freshly localize the plate, perform one high non-contact attach relocation, and rerun Push without changing semantics."
+    },
+    "insert": {
+      "bank_skill": "insert",
+      "purpose": "Transport the held book from the immediate post-Pick state to the caddy, align it with the requested narrow compartment, insert it, release it, and settle the phase.",
+      "preconditions": "The intended book is securely held and the requested caddy compartment is identified. A local entrance pose is not required.",
+      "instruction": "insert the black book into the back compartment of the desk caddy",
+      "completion": "The book is released and stably seated inside the requested narrow caddy compartment. Hovering at the entrance, contact with the rim, an outside drop, or a still-held book does not count.",
+      "recovery": "If verification reports meaningful insertion progress, continue Insert. For verified no progress, use one bounded relocation-and-rerun cycle; a stalled compartment entrance may use the grounded outward-retreat recovery below before a fresh Insert attempt."
     },
     "turn": {
       "bank_skill": "turn",
-      "purpose": "Rotate a control to the explicitly requested state.",
-      "preconditions": "The task requires this state change and the correct control is identified.",
+      "purpose": "Approach the correct stove control from the current episode state, engage it, turn the stove on, and release it.",
+      "preconditions": "The task requests turning on the stove and the correct control is identified. A local pre-turn pose is not required.",
       "instruction": "turn on the stove",
-      "completion": "The named control has visibly reached the requested state or rotation.",
-      "recovery": "Inspect the control state and retry only the unfinished rotation."
+      "completion": "The requested stove is visibly on or its control has visibly reached the requested state.",
+      "recovery": "Continue Turn only while verification reports meaningful progress. If it reports unfinished with no progress and confirms an empty gripper, freshly localize the requested stove control, perform one high non-contact attach relocation, and rerun Turn without changing semantics."
     },
     "open": {
       "bank_skill": "open",
-      "purpose": "Open the named articulated mechanism.",
-      "preconditions": "Opening is required and the target mechanism is identified.",
-      "instruction": "open the drawer",
-      "completion": "The named articulated mechanism is visibly in the requested open state.",
-      "recovery": "Inspect contact and progress; use the existing articulated-mechanism recovery guidance."
+      "purpose": "Approach the requested drawer from the current episode state, engage it, open it, and finish the phase.",
+      "preconditions": "Opening is requested and the exact top or middle drawer is identified. A local handle-entry pose is not required.",
+      "instruction": "open the top drawer of the wooden cabinet",
+      "completion": "The named drawer is visibly in the requested open state with usable access for the next phase.",
+      "recovery": "Continue Open only while verification reports meaningful progress. If it reports unfinished with no progress and confirms an empty gripper, freshly localize the requested drawer mechanism, perform one high non-contact attach relocation, and rerun Open without changing semantics."
     },
     "close": {
       "bank_skill": "close",
-      "purpose": "Close the named articulated mechanism.",
-      "preconditions": "The contents are appropriately placed and closure is requested.",
-      "instruction": "close the drawer",
-      "completion": "The named articulated mechanism is visibly closed with no meaningful remaining opening.",
-      "recovery": "Inspect obstruction and actual retreat; follow the existing Close recovery rules rather than reopening merely to inspect."
-    },
-    "push": {
-      "bank_skill": "pick",
-      "purpose": "Move an object along its support surface using the legacy shared adapter.",
-      "preconditions": "The task explicitly requests pushing, not recovery from a failed grasp.",
-      "instruction": "push the plate to the front of the stove",
-      "completion": "The named object has moved along its supporting surface into the requested destination region or relation; lifting and gripper closure are not required.",
-      "recovery": "Reassess target relation and contact; do not reinterpret this as a grasp."
-    },
-    "slide": {
-      "bank_skill": "pick",
-      "purpose": "Slide an object along its support surface using the legacy shared adapter.",
-      "preconditions": "The task explicitly requests sliding.",
-      "instruction": "slide the target object toward the destination",
-      "completion": "The named object has slid along its supporting surface into the requested destination region or relation.",
-      "recovery": "Reassess surface displacement; do not assume the object is held."
+      "purpose": "Approach the requested drawer or microwave from the immediate previous-phase state, close it, and finish the phase.",
+      "preconditions": "The required contents have been placed, closure is requested, and the correct mechanism is identified. A local exterior contact pose is not required.",
+      "instruction": "close the requested drawer or microwave",
+      "completion": "The named mechanism is visibly closed with no meaningful remaining opening.",
+      "recovery": "Continue Close only while verification reports meaningful progress. If it reports unfinished with no progress and confirms an empty gripper, freshly localize the requested drawer or microwave mechanism, perform one high non-contact attach relocation, and rerun Close without changing semantics."
     }
   }
 }
 ```
 
 The embodiment uses a Panda robot controlled by LIBERO / robosuite `OSC_POSE`
-at 20 Hz. All poses use metres and world-frame XYZW quaternions.
-##
-**Remember to update your plan on time.**
+at 20 Hz. Poses use metres and world-frame XYZW quaternions.
 
-The plan should be updated and checked on time according to the planning phase.
+## Main-Agent Visual Observation Scope
 
-call `task_verification`
+Do not call the main agent's `observe_scene` again for ordinary state reads,
+PLAN progress-only updates, summaries of evidence already present in context,
+or post-action checks of the official success value. Use the fresh
+`ROBOT_STATE.md` for state and official-success checks, and reuse existing
+evidence when the scene has not changed. This restriction does not replace the
+planning skill's required observation before `new_mission` or `replan`, and it
+does not restrict the independent observations owned by `object_location`,
+`task_verification`, or the Visual Monitor.
+
+## Training-Distribution Contract
+
+The training annotation uses closed frame intervals with no unlabelled gaps:
+
+- the first skill starts at frame `0`;
+- every later skill starts at `previous.end_frame + 1`;
+- the last skill ends at `total_frames - 1`;
+- the whole episode is assigned to exactly one skill at every frame.
+
+Consequently, a skill is not a contact-local controller. Initial Pick, Open,
+Turn, and Push include the approach from the normal LIBERO reset state. Later
+Pick starts exactly where Place, Open, or Turn ended. Place and Insert start
+exactly where Pick ended and include the complete held-object transport. Close
+starts exactly where Place ended.
+
+Nominal execution must preserve these boundaries. Except for the conditionally
+armed pre-Pick source-staging rule, the explicitly armed relative-position staging route,
+the required bowl/wine-bottle destination staging rule, and the verified
+no-progress recovery rules below, do not call `attach`,
+`move_to_pose`, `move_linear`, or `set_gripper` before a skill or between two
+skills. Such motion changes the expert's input distribution and invalidates the
+demonstrated handoff. `object_location` and
+`task_verification` may be used for observation and semantic checking because
+they do not control the robot.
+
+## Moka-Pot VLA-Only Override
+
+For a mission whose movable targets are moka pots, including `put both moka
+pots on the stove`, use only `vla_execute` for robot control. Observation-only
+`object_location` and `task_verification` remain allowed. This override takes
+priority over conditional pre-Pick staging, cross-skill staging, generic
+verified-no-progress relocation, and the confirmed closed-empty reset: do not
+call `attach`, `move_to_pose`, `move_linear`, or `set_gripper` during a moka-pot
+phase.
+
+A placement-only moka-pot mission contains one VLA-only `Pick -> Place` cycle
+per unfinished pot. Do not infer a Turn phase merely because the destination is
+a stove. After one pot is positively placed, protect it, select a distinct
+unfinished pot, and begin the next Pick directly. The two pots are
+interchangeable when both have the same stove destination; after a positive
+secure lift, bind the active target to the physical pot actually held.
+
+Moka Pick uses the global Pick schedule below: start with **60 steps**, then
+use progress-backed **25-30 step** chunks with verification after every chunk,
+up to **180 cumulative Pick steps per attempt**. Because this route is
+VLA-only, `progress: none`, hazardous contact, or the exhausted per-attempt
+limit never arms geometric recovery. Verified no progress ends the current
+attempt but not the Pick phase. A fresh VLA-only Pick attempt is permitted when
+fresh verification positively establishes that the active pot remains
+source-supported and recoverable, the gripper holds no object and is not
+snagged or pinned, and another eligible pot has not already become the active
+held instance. Repeat bounded fresh attempts until secure lift, an affirmative
+unrecoverable hazard, or the episode action/time budget. The Pick expert owns
+any needed opening, re-approach, closure, and lift; do not call `set_gripper` or
+any geometric action. Do not start a retry while held/empty state or contact
+safety is uncertain.
+
+For the initial Place attempt, call Place with **120 steps**. If placement is
+unfinished but still making coherent progress, allow one **20-step**
+continuation, for **140 cumulative initial Place steps per pot**. Transition to
+the next pot only after the current pot is positively released and supported on
+the stove.
+
+### Moka VLA-Only Failure Recovery
+
+Exhausting the initial 140 Place steps is not by itself permission to stop.
+When official success remains false, obtain fresh current-state verification
+and keep the active physical pot binding:
+
+1. If the active pot remains positively retained between opposing fingers and
+   there is no affirmative pinning, deformation, unrecoverable collision, or
+   grasp loss, record one VLA-only Place recovery and call the same Place expert
+   again for **120 steps** with the unchanged canonical local instruction. The
+   Place expert owns withdrawal, obstacle avoidance, selection of an unoccupied
+   stove region, renewed approach, release, and settling. Do not use attach or
+   manually open the gripper. If that recovery is unfinished but shows
+   meaningful progress, permit one final **20-step** continuation.
+2. A previously placed pot is protected state. If it has tipped or moved but is
+   still stove-supported, treat its current extent as an obstacle and require
+   the recovery Place rollout to use the remaining free stove region. Do not
+   mark it unfinished, re-pick it, or switch the active target while the second
+   pot is still held.
+3. If the active pot was released outside the goal and fresh verification shows
+   it is recoverable, source-supported, and the gripper is empty and safely
+   disengaged, run a fresh VLA-only `Pick -> Place` recovery cycle for that same
+   physical pot. Its Pick phase follows the repeatable global Pick-attempt
+   schedule until lift, hazard, or episode-budget exhaustion; the single-retry
+   limit applies only to the recovered Place phase. Place receives its initial
+   120+20 budget followed, if needed and safely authorized, by the one Place
+   recovery attempt above.
+4. If retention or contact safety is uncertain only because comparison views
+   are missing, obtain fresh observation rather than stopping or opening the
+   gripper. Stop only on affirmative unrecoverable hazard, exhausted overall
+   action budget, or failure after the single bounded VLA-only **Place** recovery
+   attempt; a Pick `progress: none` result alone is never this terminal case.
+
+There is at most one fresh VLA-only Place recovery attempt per active pot. Its
+budget is **120 + optional 20 steps**, separate from the initial 140-step Place
+attempt. Evaluator feedback must resume this recorded recovery state rather
+than treating the exhausted initial budget as a terminal condition.
+
+The global Pick schedule applies unchanged to moka-pot targets: start with
+**60 steps**, use only progress-backed **25-30 step** continuations, and cap
+each attempt at **180 cumulative steps**. Only the **120-140 step moka Place
+budget** remains route-specific.
+
+## Geometry-Leg Rule-Based Linear Motion
+
+Use the earlier high-success attach convention: one `move_linear` call owns one
+complete, meaningful geometric leg through verified open space. Do **not**
+mechanically subdivide every route at 0.08 m or 0.06 m, and do not derive a
+segment count from `ceil(D / L)`.
+
+- A high, collision-free empty-gripper approach may go directly to its measured
+  non-contact staging target when the complete leg is verified clear and the
+  endpoint is reachable.
+- A held-object translation may use one complete constant-height XY leg when
+  the complete object/finger/wrist swept volume and destination-exterior
+  corridor are verified clear.
+- When clearance and transport must both change, keep the old geometric
+  decomposition: one vertical clearance leg, one constant-height XY leg, and
+  only an explicitly authorized final short vertical adjustment. Never combine
+  these into a long diagonal lift/translation/descent through clutter.
+- Near a fixture, obstacle, support, overhang, contact, or final descent, obey
+  the smaller route-specific distance and cumulative limits below. Those short
+  limits are recovery/contact safeguards, not global attach limits.
+
+For an ordinary coarse open-space leg, use about **25-40 path steps** and
+**10-15 settle steps**. Use the route-specific **30-50 path / 15-25 settle**
+budget for careful rack/stand staging and **20-30 path / 5-10 settle** for the
+explicit short contact-recovery routes below. After each commanded leg, re-read
+the actual EEF pose and verify useful displacement plus retained grasp when
+applicable. Full visual comparison is required at a route boundary, on failed
+or partial convergence, or when contact/clearance becomes uncertain; it need
+not be inserted solely because an otherwise clear geometric leg crossed an
+arbitrary distance threshold.
+
+`did not converge` is not proof of zero motion: inspect the resulting EEF pose.
+Accept functional arrival when the remaining position error is at most
+**0.01-0.015 m** or the route's staging geometry is already satisfied. If
+useful partial motion occurred, recompute the remaining leg. If negligible
+motion occurred, invalidate that route and reassess geometry; never repeat the
+same endpoint with a larger step budget.
+
+## Staging for Relative-Position Placement
+
+When a movable object must be placed on an open support to the left or right
+of a named reference object, use this route for that object:
+
+```text
+localize source, reference, destination region, and obstacles
+-> conditionally stage above the source when a Pick-staging trigger is present
+-> Pick -> verify secure lift
+-> constant-Z position-only move_linear -> destination vertical approach
+-> Place
+```
+
+This route does not apply merely because left/right identifies the source or a
+named receptacle such as the left plate. It applies only when left/right is the
+requested final spatial relation beside a reference object. When its source
+attach is triggered, that route satisfies the conditional source-staging rule
+below, including when this object's Pick follows an earlier Place; do not add a
+second pre-Pick staging route. It never
+authorizes attach for final alignment, descent, contact, or release.
+
+Use one configured task frame throughout localization, motion, and
+verification:
+
+```text
+task_right_world = [0, 1, 0]
+task_left_world  = [0, -1, 0]
+```
+
+Thus task right means increasing world Y relative to the named reference and
+task left means decreasing world Y. This supplies only the direction. Measure
+the reference, support bounds, object extent, and nearby obstacles to select a
+clear destination region; do not derive a landing point from camera left/right
+or use a fixed offset magnitude.
+
+Before Pick, record `relative_position_staging: armed` in PLAN together with
+the requested relation, source top, reference and support geometry,
+destination region, and relevant obstacles. If those measurements are not
+reliable, keep the route pending and obtain fresh observations rather than
+guessing a coordinate or silently reverting to direct transport.
+
+1. Evaluate the conditional Pick-staging triggers below. At a normal initial
+   state with a clear unambiguous target, omit source staging and call Pick
+   directly. If a trigger is present, verify the gripper empty and open, then
+   use one high non-contact `move_linear` staging route above the source. Use a
+   direct complete leg when the swept path is verified open; otherwise separate
+   vertical clearance, constant-height translation, and final vertical approach
+   only as geometry requires. Stop approximately **0.10-0.14 m** above the measured object top,
+   preferring **0.12 m**. Keep source XY centered unless an observed obstacle
+   requires an offset toward free space. Pick owns final approach, grasp
+   alignment, closure, and lift.
+2. Call Pick with the unchanged atomic instruction. Continue only after the
+   intended object is positively verified between opposing fingers,
+   unsupported, and lifted. Read the calibrated current EEF Z and store it as
+   `relative_transport_z_m`. Do not change height before or during horizontal
+   transport; the sole permitted post-transport height change is the measured
+   destination vertical approach in step 5 below.
+3. Choose a coarse destination EEF XY inside the measured relation region,
+   accounting for the observed grasp offset and carried-object extent. Do not
+   equate an object landing point with an EEF target or re-localize the held
+   object to derive repeated corrections.
+4. Use one position-only `move_linear` leg toward
+   `[target_x, target_y, relative_transport_z_m]` when the complete
+   constant-height corridor is verified clear. Omit orientation parameters,
+   preserve gripper closure, and
+   retain this same Z for every transport segment. Use a same-height detour
+   only when measured geometry shows the direct corridor is obstructed. If no
+   clear reachable same-height route is established, reassess instead of
+   changing Z automatically.
+5. After the destination XY is reached, approach the measured open support
+   vertically at that fixed XY before calling Place. Derive the approach from
+   the support top, the pre-Pick object extent, and the verified grasp offset;
+   do not treat the EEF itself as the object's lower edge. Use downward
+   position-only `move_linear` segments at or below **0.04 m**, preserving
+   wrist orientation and gripper closure, until the carried object's lowest
+   point is approximately **0.03-0.05 m above** the support. If it is already
+   inside this band, omit the descent. Never contact the support, open the
+   gripper, or descend below the clearance band with rule-based motion. Require
+   the complete object/finger/wrist swept volume to remain clear of the named
+   reference, previously completed objects, and nearby obstacles. If support
+   height, grasp offset, retained capture, or vertical clearance is unresolved,
+   keep destination staging pending rather than guessing a Z target.
+6. Execute only one horizontal transport plus destination-approach sequence.
+   After each segment, re-read robot state and check actual convergence,
+   retained grasp, and clearance. Once the destination XY and approach-height
+   conditions are verified, immediately call Place with the original relation
+   instruction, such as `place <object> to the right of <reference>`. Place owns
+   final visual alignment, the remaining short descent, release, and settling.
+
+When the carried object is also a bowl or wine bottle, this relative-position
+route satisfies its required destination-staging milestone. Do not execute a
+second bowl/wine-bottle staging sequence.
+
+## Conditional High Non-Contact Source Staging Before Pick
+
+At the normal task-start state, when the intended target is visually
+unambiguous and available, call the full-phase Pick expert directly. Do not
+stage merely because metric object coordinates can be obtained. The Pick
+expert was trained to own its normal coarse approach.
+
+Arm exactly one coarse, high, non-contact source-staging route only when at
+least one of these triggers is positively established:
+
+1. Open or Turn just completed and the EEF remains visibly near that different
+   fixture rather than in the movable target's local manipulation neighborhood;
+2. the previous Pick is positively verified to have missed, with the target
+   still supported and the gripper empty and safely disengaged;
+3. the target moved or changed pose after a prior attempt, invalidating the
+   previous Pick entry; or
+4. outside a normal task-start state, metric state and current observations
+   show that the EEF is clearly outside the target's local manipulation
+   neighborhood.
+
+Target visibility or availability alone is not a staging trigger. Conversely,
+a trigger must be recorded in PLAN with its evidence before rule-based motion.
+A progress-backed **25-30 step** continuation within the same cumulative Pick
+attempt is not a fresh Pick and must not repeat staging.
+
+For an armed staging route, the following gates are required:
+
+- the gripper is verified empty and open;
+- the intended object identity is unambiguous;
+- `object_location` supplies a reliable world-frame target center and object
+  top height;
+- current robot state supplies a reliable EEF position, and there is no
+  affirmative evidence of contact, snagging, pinning, or an obstructing object
+  on the next bounded segment.
+
+Use one non-contact staging target. Reach it with one direct geometric leg when
+the complete path is high, open, and reachable; otherwise use separate
+vertical-clearance, constant-height XY, and final-vertical legs as needed:
+
+```text
+staging_x = target_center_x
+staging_y = target_center_y
+staging_z = object_top_z + 0.12 m
+```
+
+The permitted vertical clearance is **0.10-0.14 m**, with **0.12 m** as the
+default. Preserve the current end-effector orientation and keep the gripper
+open. `attach` must not descend toward the object center, select the final
+grasp side, touch or disturb the object, close the gripper, or lift anything.
+Final approach, wrist choice, alignment, contact, closure, and lift all belong
+to Pick.
+
+Visual uncertainty is not affirmative collision evidence and must not by
+itself block an armed source-staging recovery. In particular, once the movable
+target center/top and current EEF position are reliable, failure to segment a
+previously manipulated fixture, its interior, or the complete pixel-visible
+corridor does not invalidate the source target and does not authorize `stop`.
+If the gripper is above or near the previous fixture and a direct diagonal
+route is not established, first move vertically upward in one verified-clear
+empty-gripper leg until the EEF is at least at the source-staging Z, then
+translate in one verified-clear leg at that fixed height to the source XY. If
+this protected transport height is above the requested staging Z, finish with bounded vertical
+descent at the source XY to the exact non-contact staging target. Re-read robot
+state after every commanded leg. Proceed while motion converges and no affirmative
+contact, snag, pinning, or new obstacle is observed.
+
+If target identity or metric center/top remains unresolved after one normal
+localization and one focused appearance-corrected retry, an armed staging route
+remains pending; do not guess coordinates. If no staging trigger exists, this
+localization failure does not create one and does not prohibit the normal
+direct Pick. A submitted
+or non-convergent segment must not be repeated unchanged: inspect actual EEF
+motion, shorten or recompute the remaining route, and continue the same single
+staging route when safe.
+
+### Cross-Skill Handoff Into Pick
+
+When Pick follows a completed skill whose manipulated target was not the
+movable object now being picked (for example, Open on a drawer followed by Pick
+of a bowl, or Turn on a control followed by Pick of a pot), re-read robot state
+and freshly observe the movable target together with the changed fixture and
+relevant obstacles. Arm source staging only when the EEF remains near the
+previous fixture or is otherwise clearly outside the target's local
+manipulation neighborhood. If the preceding skill already ended in clear free
+space near the target, call Pick directly.
+
+When staging is armed, confirm the gripper empty and open, invalidate
+free-space paths cached before the preceding manipulation, and perform the
+measured high non-contact source-staging route above. Verify actual metric
+arrival and the absence of affirmative contact before calling Pick; a fully
+visible pixel gap along the entire route is not required. If a segment does not
+converge or the reached pose
+is not a valid local entry, use actual EEF state to shorten or repair the
+remaining source-staging route rather than calling Pick from the preceding
+fixture endpoint or stopping solely on visual uncertainty. This rule does not insert
+motion between a verified Pick and Place or Insert, does not apply to a bounded
+continuation of the same Pick, and does not authorize attach before Push,
+Insert, Turn, Open, or Close. Final approach, wrist choice, contact, closure,
+and first lift remain the Pick expert's responsibility.
+
+## Open-Drawer Bowl Direct-Handoff Override
+
+When the mission explicitly requires opening a drawer and then placing a bowl
+inside that same drawer, use this route with priority over the generic
+bowl/wine-bottle destination-staging rule:
+
+```text
+Open 90 -> verify open -> direct Pick 60 -> verify lift -> direct Place
+```
+
+1. Call Open for **90 steps**, then verify the named drawer immediately. If it
+   is visibly open enough to receive the bowl, end Open at once. If it remains
+   unfinished but is making coherent opening progress, continue Open only in
+   **20-30 step** chunks, verifying after each chunk, up to the ordinary
+   **160-step cumulative maximum**. Never continue Open merely to consume the
+   maximum after usable access is already established.
+2. After Open, verify the bowl identity, an empty gripper, and the current EEF
+   relation to the bowl. When the bowl is unambiguous and accessible and the
+   EEF is already in its local manipulation neighborhood, call Pick directly
+   for **60 steps**. Do not stage merely because drawer or bowl coordinates are
+   available. Use the conditional source-staging route only if the EEF remains
+   near the drawer or another fixture, is clearly outside the bowl
+   neighborhood, or the first Pick is positively verified to have missed.
+3. Verify immediately after Pick. A secure unsupported lift advances directly
+   to Place. If the correct bowl is visibly engaged and still making coherent
+   grasp or lift progress, continue in **25-30 step** chunks under the global
+   per-attempt Pick limit. If fresh verification reports `progress: none`, end
+   only that attempt. Once the bowl is confirmed supported and the gripper is
+   empty and safely disengaged, open the empty gripper if needed, freshly
+   localize the bowl, complete a materially changed measured high non-contact
+   source staging, and issue a fresh **60-step** Pick. This recovery may repeat;
+   stop the Pick phase only after secure lift, affirmative unrecoverable hazard,
+   or exhaustion of the episode action/time budget.
+4. Once the bowl is securely lifted, call Place immediately with the atomic
+   instruction `place the bowl inside the <named> drawer`. Do not localize a
+   destination staging target and do not insert attach, `move_linear`, or any
+   other rule-based motion between the verified Pick and Place. Place owns the
+   complete transport, drawer-entry alignment, lowering, release, and settling.
+
+The direct handoff is specific to an already opened, visibly usable drawer in
+this Open -> Pick -> Place mission. It does not remove measured staging for a
+bowl placed on another destination type or for a different task whose drawer
+access has not been established.
+
+## Required Destination Staging for Held Bowls and Wine Bottles
+
+Except for the open-drawer bowl direct-handoff override above, when the
+**object being placed** is a bowl or wine bottle, replace the default
+`Pick -> Place` handoff with:
+
+```text
+Pick -> verify secure lift -> attach destination staging -> verify retained
+grasp and staging arrival -> Place
+```
+
+This applies across tasks and destination types, including exposed surfaces,
+plates, another bowl, trays, open drawers/containers, relative-position
+regions, cabinet tops, stoves, and wine racks. It does not apply merely because
+a bowl or bottle is the destination for some other held object.
+
+If the final goal is an explicitly armed left/right relation, follow the
+relative-position route above; that route already provides the required
+pre-Pick and destination staging. Do not stack this generic bowl/wine-bottle
+route on top of it.
+
+Arm `fixed_destination_staging: required` in PLAN when the mission is first
+decomposed, and include a coarse staging milestone between Pick and Place.
+Measure the destination after any preceding Open/Close/Turn phase has changed
+its geometry and preferably before Pick; observation-only localization for
+this armed future handoff is allowed. A fresh post-Pick destination measurement
+is also allowed if the destination remains visible and fixed. Never localize
+the held bowl/bottle or use a new held-object center to construct the route.
+
+Request the complete destination identity with `required_targets`:
+
+- exposed support, stove, cabinet top, plate, bowl, or tray: usable landing
+  surface/interior center, top/rim height, orientation, and full bounds;
+- open drawer/container: current opening/interior center, rim/top, and bounds;
+- relative placement: the reference plus the profile's declared task-frame
+  relation region;
+- wine rack/stand: whole fixture bounds and visible entry/exterior approach
+  side. When the semantic entry normal is unresolved, use the source-facing
+  nearest exterior face derived from the initial object-to-fixture direction.
+
+### Constrained Fixed-Entry Place Contract
+
+Apply this contract from geometry and expert scope, not from a task ID, object
+name, or memorized world coordinate. It is required when the destination is a
+fixed structure whose usable landing region is reached through a narrow,
+elevated, recessed, or otherwise constrained exterior entry and the selected
+Place expert is responsible for local final alignment rather than long-range
+transport. Racks, stands, slots, and shelf compartments are examples. An open
+surface without a constrained entry does not trigger this contract. A more
+specific profile route, including the microwave, moka-pot, relative-position,
+or open-drawer override, retains priority when it explicitly owns the same
+handoff.
+
+Record `constrained_entry_staging: required` before Pick. Place is forbidden
+until a held-object motion completed after the secure-Pick revision has reached
+and verified a fixture-exterior staging region. A view-clearing or source-side
+motion made before Pick never satisfies this requirement. Missing a semantic
+entry label or lip sub-mask does not authorize direct Place when reliable
+oriented bounds for the complete fixed structure are available; use the parent
+geometry proxy below.
+
+For a constrained rack or stand whose selected Place expert requires a
+near-entry handoff, use an exterior staging standoff of approximately
+**0.02 m** (acceptable measured range **0.015-0.025 m**).
+Interpret the desired camera appearance geometrically: in views looking across
+the entry normal, the held bottle must be close to the rack entrance; in views
+looking along the entry normal, it must align with the center of the usable
+opening. Compute the staging XY as
+`entry_center_xy + 0.020 * outward_normal_xy`. Do not use the current bottle
+position to choose the tangential coordinate.
+
+For a rack/stand, establish the metric exterior target **before Pick**, while
+the fixture is unobstructed, and record its measured geometry, source-facing
+entry plane/normal, usable lateral entry bounds, and
+`fixed_destination_staging_target_m` in PLAN. The target must lie
+**0.015-0.025 m outside** that entry plane and project inside the usable entry
+footprint. Its signed tangential offset from the usable opening center must be
+no more than **0.01 m**. Prefer the center of the exact usable entry; when only
+a reliable parent proxy is available, use the center of the proxy face after
+applying symmetric carried-object clearance margins. Cached pre-Pick geometry
+remains valid only while the fixture has
+not moved and its identity and bounds remain reliable. If neither current nor
+valid cached geometry establishes this target, first keep destination staging
+unresolved and use the bounded rack-geometry recovery below. Do not guess a
+fixture coordinate or begin ordinary metric destination staging merely to
+defer localization until the fixture is occluded.
+
+### Rack Geometry Failure Before Any Robot Action
+
+Failure to recover complete rack/stand geometry must not by itself terminate
+an otherwise actionable episode with zero robot actions. After one normal
+localization, one appearance-focused retry, and one enclosing-parent proxy
+attempt have all failed:
+
+1. If the target object is reliably localized, the gripper is verified empty
+   and open, and the current gripper or wrist obscures the rack, execute one
+   bounded **non-contact source-side view-clearing move**. Prefer the ordinary
+   conditional pre-Pick staging point above the target object; otherwise move
+   only within verified open exterior space. Preserve at least **0.10-0.14 m**
+   clearance above the target top and do not approach, enter, or cross the
+   unresolved rack footprint. Refresh observations and retry whole-rack
+   localization once from the cleared view.
+2. If the intended fixed structure is positively identified and reliable
+   oriented parent bounds are available but a semantic entry, lip, or landing
+   sub-mask remains unavailable, arm
+   `fixed_destination_staging: parent_proxy_armed`. In the horizontal plane,
+   transform the initial source-object-to-fixture vector into the fixture frame
+   and select the oriented exterior face whose outward normal most strongly
+   faces the source. Use that face as the entry plane, its in-face extent minus
+   symmetric carried-object clearance margins as the usable lateral bounds,
+   its remaining lateral midpoint as the entry center, and a point
+   **0.015-0.025 m outside** it as `fixed_destination_staging_target_m`. This is
+   geometry derived from the measured parent, not a guessed coordinate.
+   Because the LIBERO wine rack is upright, reject a parent fit whose selected
+   entry normal has `abs(normal_z) > 0.10`, or whose local vertical axis is not
+   approximately aligned with world Z. Retry whole-rack localization instead
+   of turning a tilted face into an entry target.
+   A parent result marked
+   `geometry_confidence: single_view_static_proxy` is acceptable here only
+   when `object_location` also reports a complete-parent mask, a distinct
+   corroborating view, a world-upright fit, and the restricted usage metadata.
+   Use it only to derive the centered source-facing exterior face and the
+   non-contact staging target in this paragraph. It does not establish a rack
+   lip, landing point, contact point, descent, or release pose. A result based
+   on a single shelf/component mask remains unavailable parent geometry.
+3. If neither exact entry geometry nor reliable oriented parent bounds are
+   available after the view-clearing retry, keep
+   `fixed_destination_staging: required_pending`. Do not begin Pick merely to
+   defer geometry until the structure is occluded, and never call Place from
+   the source side. Record the missing identity/bounds/transform as the concrete
+   blocker. The completed view-clearing motion prevents a zero-action exit but
+   does not falsely complete destination staging.
+
+Rack identity ambiguity, an affirmative source-grasp obstacle, an unconfirmed
+empty gripper, or missing reliable exact and parent geometry are genuine
+blockers. Mere absence of a semantic entry/lip label is not a blocker when the
+parent proxy gates pass.
+
+For either the exact-entry or `parent_proxy_armed` route, after Pick is
+positively verified, preserve gripper closure and wrist orientation. Restore
+the compact high-success rack handoff: use at most one source-side height
+normalization when required, one constant-height horizontal transport to the
+cached source-facing exterior target, and one optional short exterior vertical
+adjustment before Place. Do not turn a clear route into repeated micro-motions
+or use staging retries to perform final alignment. Use only position-only
+`move_linear` motions:
+
+1. At the source-side XY, lift vertically only if required to clear the source,
+   intervening obstacles, and the destination top with the carried object's
+   swept volume. For a rack/stand handoff, require the held object's measured
+   or conservatively estimated lowest point to remain approximately
+   **0.04-0.07 m above** the usable entry lip or requested landing height before
+   the final horizontal approach. Compute the EEF height from the retained
+   grasp and observed hanging extent rather than using a fixed world-Z value.
+   If this minimum is not met, make one source-side vertical clearance lift.
+   If the EEF is unnecessarily high, the same single source-side normalization
+   may instead lower it through verified free space to a reachable transport
+   height. Do not issue a second height-normalization leg.
+2. Translate in XY at constant verified-clear height with one complete
+   `move_linear` leg to the cached exterior target when the full swept corridor
+   is clear. If the direct corridor is obstructed, replace it with one measured
+   same-height detour route; do not alternate between repeated short horizontal
+   corrections or relocalize the fixed rack during transport.
+3. For an exposed surface or open receptacle, stop above the usable destination
+   region with EEF Z at least `destination_top_z + 0.12 m` and no lower than the
+   current verified-clear transport height. If that leaves an excessive gap,
+   one final vertical adjustment is allowed only while the carried object's
+   lowest point remains visibly **0.03-0.05 m** clear of the surface/rim.
+4. For a rack/stand, stop **0.015-0.025 m outside** the usable entry at a
+   reachable post-Pick transport height and within **0.01 m** tangentially of
+   the usable opening center. Re-check that the held object's lowest
+   point remains approximately **0.04-0.07 m above** the entry or landing
+   height. If an excessive height gap remains after the horizontal leg, permit
+   exactly one downward exterior adjustment of approximately **0.03-0.05 m**,
+   clamped so that minimum clearance is preserved. Do not lift again at the
+   exterior target, oscillate vertically, move to the fixture center, or enter
+   the rack with attach. Once this compact exterior pose is verified, call
+   Place immediately; final alignment, entry, contact, and release belong to
+   Place.
+
+At the secure-lift gate, record `pick_completed_revision`. At least one
+held-object `move_linear` must then complete and record
+`staging_motion_revision > pick_completed_revision`; an earlier empty-gripper
+view-clearing motion cannot be reused. After checking the actual EEF pose,
+retained grasp, signed entry-plane standoff, and lateral bounds, record
+`staging_verified_revision >= staging_motion_revision`. Only this ordered
+revision chain completes constrained-entry staging.
+
+For rack/stand completion, geometry is authoritative for the staging relation:
+the measured signed distance to the selected entry plane must be within
+**0.015-0.025 m**, the target's lateral projection must remain inside the
+usable entry footprint, and its signed tangential offset from the usable entry
+center must be within **0.01 m**. Visual evidence that the held object is merely
+outside, separated from the fixture, or in open space proves clearance only;
+it does **not** prove destination staging. A short outward clearance move is a
+recovery/transport segment, not staging completion. If rack geometry becomes
+unresolved, keep `fixed_destination_staging` pending and do not call Place
+through the ordinary metric route. There is no direct source-side Place
+fallback for a constrained fixed entry. Recover exact or parent-proxy geometry
+and complete a post-Pick exterior staging motion first.
+
+Once this source-facing rack/stand staging target has been established, keep
+its entry face, normal, lateral bounds, and target locked for the current
+object until that object's placement is positively complete. An outward
+retreat endpoint is a clearance state, never a replacement staging target. If
+Place stalls and the object remains held, recovery must return through clear
+fixture-exterior space to the same cached source-facing staging region before
+Place is called again. Do not re-enter from the nearest face, an opposite face,
+the fixture center, or the retreat endpoint. Recompute the target only when
+fresh evidence shows that the fixture moved or the cached geometry is no
+longer valid; uncertainty alone keeps staging pending rather than authorizing
+a new face.
+
+After Pick, ordinary visual occlusion, inability to see the complete wrist/rack
+gap, or a later segmentation fit that conflicts with the locked pre-Pick
+fixture geometry does not by itself invalidate that cache. Do not re-localize
+or overwrite a fixed rack merely because the held object now occludes it.
+Invalidate or replace the cache only on affirmative evidence that the fixture
+moved, the original target identity was wrong, or the recorded geometry was
+internally inconsistent before Pick. Coordinate transforms, entry-plane
+distance, and segmented path endpoints are geometry-tool responsibilities.
+Visual verification checks retained grasp, visible contact or pinning, and
+affirmative obstacles; it must not be asked to prove an exact world-coordinate
+standoff or certify every point of a metric swept path from pixels alone. With
+retained grasp, locked consistent geometry, and no affirmative blocking or
+pinning evidence, execute the first complete verified-clear vertical or
+horizontal staging leg and re-check the actual state afterward instead of
+stopping on visual uncertainty.
+
+Follow the open-space geometric-leg contract above; do not split a clear
+held-object leg solely because it exceeds 0.06 m. Re-read robot state after
+every commanded leg. Verify
+actual displacement, retained opposing-finger capture, destination identity,
+and non-contact clearance before continuing. Attach must not lower into a
+container, align for final contact, open the gripper, release the object, or
+claim placement. For the normal rack route, completing the compact sequence
+above exhausts staging: do not add another attach correction, destination
+localization, or view-clearing move before Place. Once staging is verified,
+invoke the same Place expert with
+the original atomic destination instruction; Place owns final visual alignment,
+descent, contact, release, and settling. For a rack or stand, use one continuous
+initial Place call of approximately **140-150 steps** and rely on the phase
+monitor to stop early after verified release or task success. Do not replace
+the normal initial call with a shorter call followed by several restarted
+continuations; continuation is recovery for visible unfinished progress.
+
+For this required route, unavailable exact subtarget segmentation invokes one
+focused retry and then the parent-geometry proxy when its gates are satisfied.
+Before issuing Place, require all of: secure retained grasp,
+`staging_motion_revision > pick_completed_revision`, a verified exterior
+standoff/lateral projection, and no affirmative blocking or pinning evidence.
+Do not silently bypass required staging with direct Place. A failed or unsafe
+segment keeps the staging milestone active and requires a materially different
+measured route; it does not authorize release or a guessed waypoint.
+
+## Verification-Driven Relocation and Rollout
+
+After every skill rollout, request `task_verification` for both the current
+completion criterion and previous/current progress. Use its structured result
+directly:
+
+- `outcome: achieved`: update PLAN and advance; do not relocate or rerun;
+- `outcome: not_achieved, progress: meaningful`: record PLAN progress and allow
+  one bounded continuation of the same skill. For Pick, start with **60 steps**
+  and use this only while correct-target approach, engagement, gripper closure,
+  or lift is positively progressing but the target is not yet securely lifted.
+  Continue in **25-30 step** chunks, verify after every chunk, and never exceed
+  **180 cumulative Pick steps** in one attempt. A securely lifted target
+  advances immediately to the next phase and never receives another Pick
+  chunk;
+- `outcome: uncertain` or `progress: uncertain/not_assessed`: obtain fresh
+  evidence; uncertainty does not arm a new relocation. The guarded vertical
+  Pick contact-disambiguation probe below is a narrow observation-unblocking
+  motion, not a staging relocation. A separate Pick-only exception
+  permits the next **25-30 step** chunk, while the cumulative Pick budget is
+  below 180 steps, when temporal progress is uncertain solely because no
+  matched pre-action view is available and the
+  fresh current view positively establishes all of: the intended target is
+  correct, the gripper is locally aligned with or engaged at that target, the
+  target remains supported at its source, and there is no wrong-object contact,
+  pinning, deformation, or other hazardous contact. Record the cumulative Pick
+  steps and re-verify after the chunk; current-state evidence may authorize a
+  later chunk only if those gates still hold, but it must never exceed the
+  180-step limit or be treated as verified temporal progress. If lift remains
+  false after progress stops or the budget is exhausted, a fresh full Pick
+  attempt is allowed only after the gripper is confirmed empty and safely
+  disengaged and a materially different measured staging relocation has
+  completed. If PLAN already records
+  a fresh verified no-progress trigger, retain that recovery across evaluator
+  continuation turns and finish its current-state gates instead of demanding a
+  new temporal comparison from the unchanged scene;
+- `outcome: not_achieved, progress: none`: for Place, prohibit another
+  unchanged Place rollout, increment the active PLAN retry, and push one
+  bounded relocation branch before rerunning Place. For Pick, end only the
+  current attempt, establish an empty disengaged gripper and supported target,
+  perform a materially changed source staging, and begin a fresh bounded Pick
+  attempt. Pick may repeat this recovery cycle until lift, affirmative
+  unrecoverable hazard, or the episode action/time budget. For other skills,
+  use their explicit recovery rule rather than treating Pick's retry semantics
+  as a global stop condition.
+
+### Confirmed Closed-Empty Pick Reset
+
+After an unsuccessful Pick, distinguish uncertain holding from a confirmed
+closed-empty miss. The reset is authorized only when fresh verification
+positively establishes all of the following: the intended target remains
+supported, no object is held between the fingers, the gripper is safely
+disengaged from the target and nearby fixtures, and there is no pinning, snag,
+deformation, or hazardous contact. If the gripper is already open, omit the
+reset. If it is closed, execute exactly one `set_gripper` action with
+`{"command": "open"}` and verify that it is empty and open.
+
+After that reset, freshly localize the target, complete one materially changed
+high non-contact source-staging route, and begin one fresh Pick attempt. The
+open, restage, and Pick together are one bounded recovery. Do not open again in
+the same recovery. If that fresh attempt also returns verified no progress,
+start a new recovery cycle from the actual current state after re-establishing
+all reset gates; repeated cycles are allowed until lift, affirmative
+unrecoverable hazard, or the episode action/time budget. Never use this reset
+while holding, contact, snag, or disengagement remains uncertain.
+
+### Guarded Vertical Pick Contact-Disambiguation Probe
+
+After an unsuccessful Pick, do not terminate solely because the fingers hide
+the local object-contact boundary. Exactly one short observation-unblocking
+probe is permitted per Pick attempt, and only when fresh evidence positively
+establishes all of the following:
+
+- the intended target remains supported at its source and has not been
+  transported;
+- no object is positively verified as securely held between opposing fingers;
+- uncertainty is limited to local fingertip/object occlusion, rather than
+  uncertainty about target identity or the wider scene;
+- there is no affirmative evidence of wrong-object contact, pinning, snagging,
+  deformation, fixture displacement, or another hazardous contact; and
+- the current-XY world-up corridor for the short probe is visibly clear for
+  the gripper and target.
+
+Under these gates, execute one position-only `move_linear` segment vertically
+upward at the current XY by approximately **0.02-0.03 m**. Preserve wrist
+orientation and the current gripper command; in particular, never open the
+gripper during this probe. This motion is not attach, staging, or permission
+for lateral transport. Immediately acquire a fresh observation and verify:
+
+- if the intended object is now securely lifted, record Pick complete and
+  advance directly to its destination phase;
+- if the object remains supported and the gripper is now positively empty and
+  safely disengaged, use the Confirmed Closed-Empty Pick Reset above before a
+  materially different staging route and fresh Pick attempt; or
+- if contact, retention, or hazard remains uncertain, do not repeat the probe,
+  do not open the gripper, and do not guess a staging motion. Continue only
+  through an otherwise authorized learned-skill action or stop on affirmative
+  unrecoverable hazard or exhausted episode budget.
+
+A failed or non-convergent motion cancels the probe immediately. For missions
+with an explicit VLA-only override, including moka-pot missions, this manual
+probe remains prohibited; their existing VLA-only recovery rules continue to
+apply.
+
+`success=false`, `step_completed`, elapsed budget, or agent exit alone never
+means no progress. A failed verifier also cannot trigger relocation. Continue
+from the **actual current physical state**; never reload an earlier MuJoCo
+state, reset the episode, undo contact, or reset PLAN retries.
+
+For verified no progress, choose the relocation target from the unchanged
+semantic skill:
+
+| Skill | Fresh localization target | State that must be verified first |
+|---|---|---|
+| Pick | intended movable object | gripper empty; object still supported |
+| Place | requested destination or relation region | intended object still held |
+| Insert | back compartment opening | black book still held |
+| Push | intended plate | gripper empty |
+| Turn | requested stove control | gripper empty and safely disengaged |
+| Open | requested drawer front/handle mechanism | gripper empty and safely disengaged |
+| Close | requested drawer or microwave exterior mechanism | gripper empty and safely disengaged |
+
+The stalled front- or side-opening recovery below is the sole narrow exception
+to the Place/Insert held-state cell: its first short outward clearance test may
+run while current capture is occluded under that section's prior verified-hold,
+unchanged-gripper, no-release/no-pinning, and grounded-reverse-corridor gates.
+One second short segment may use the same occlusion fallback only when the first
+segment converged and fresh matched views show the object and gripper moving
+coherently outward with increased entrance clearance and no release, drop,
+pinning, deformation, or new obstacle evidence. Every later segment again
+requires a freshly established held or safely empty state.
+
+Ask `object_location` for current measured world-frame center, top, and bounds
+of that target. Do not use remembered coordinates or another instance. For a
+relation region, derive a target only when the reference geometry and requested
+task-frame relation define it reliably; otherwise progress is operationally
+uncertain and attach is prohibited. Choose one high non-contact endpoint:
+
+```text
+staging_x = active_target_center_x
+staging_y = active_target_center_y
+staging_z = active_target_top_z + 0.12 m
+```
+
+### Parent-Geometry Proxy When the Exact Target Is Unresolved
+
+Failure to segment an opening, slot, handle, control, or interior region does
+not by itself end recovery. After one normal localization and one focused retry
+for the exact target, a reliably localized enclosing parent may provide a
+coarse proxy:
+
+- compartment, slot, or interior -> containing caddy, drawer, bowl, cabinet,
+  or other receptacle;
+- handle or control -> owning drawer front, door, microwave, or stove body;
+- relative placement region -> reliably localized reference object or support.
+
+Let `p_parent`, `R_parent`, and `size_parent` be the measured world center,
+orientation, and full dimensions. Start from the parent-local upper center. If
+and only if a semantic front/back/left/right direction is tied to a verified
+parent-local axis, use a local offset no larger than one quarter of the full
+parent size along that axis. Transform the point with `R_parent`; compute top Z
+from the world-oriented bounds rather than assuming local Z is world vertical.
+If that axis is not established, use the upper-center proxy without lateral
+offset. Never use camera left/right or an arbitrary world-axis sign.
+
+Stage at **0.12 m above the proxy top** within the same **0.10-0.14 m** range.
+This point represents only a broad region above the parent. It must not be
+reported as the exact missing subtarget and must never be used for contact,
+descent into the parent, release, or mechanism actuation. After arrival, the
+same VLA expert uses current vision to find the exact slot, handle, control, or
+relation and owns the complete final interaction.
+
+For Place or Insert, preserve the held object and include its swept volume. Use
+an EEF height no lower than the current EEF height or the proxy clearance
+height. Never lower with attach. Do not translate horizontally while the
+carried object may still intersect a receptacle. If lower clearance is unknown
+only because a verified-held object is partly occluded inside an open-top
+receptacle, use the guarded extraction below before deciding whether
+constant-height translation is safe. At a front- or side-opening fixture, use
+the separate grounded outward-retreat rule below; do not substitute a vertical
+lift beneath a roof or overhang.
+For other skills, require a safely empty gripper. Parent geometry is unusable
+when its identity, pose, bounds, or reachability is uncertain. Its horizontal
+path must also be verified clear. The sole carried-object exception is that
+lower-edge occlusion at an open-top receptacle may first be resolved with the
+guarded vertical extraction below, while a stalled front-opening interaction
+may use only the documented reverse corridor below. Neither exception
+authorizes an arbitrary horizontal path.
+
+### Guarded Open-Top Extraction for Place and Insert
+
+This is a narrow first segment of an already-armed no-progress relocation, not
+a new recovery triggered by uncertainty. It is permitted only when:
+
+- a fresh earlier verification for this physical state established
+  `not_achieved` with `progress: none`;
+- the intended object was positively verified between opposing fingers and the
+  gripper remains commanded closed;
+- the destination is visibly open at the top; and
+- there is no positive evidence of an undercut, closed lid, pinning,
+  deformation, displaced fixture, or another collision/snag condition.
+
+The lower object edge or rim gap being occluded is **unknown**, not positive
+hazard evidence. Under the gates above, use `move_linear` vertically upward at
+the current XY, preserving wrist orientation and gripper state. Move only
+**0.03-0.04 m per segment**, at most **2 segments / 0.08 m cumulative**. After
+each segment, re-read `ROBOT_STATE.md` and verify motion convergence, retained
+capture, and improved rim clearance. Stop the extraction on a failed motion,
+lost grasp, new positive hazard, or no clearance improvement. Once the object,
+fingers, and wrist are visibly outside/above the rim, translate at constant
+height through verified free space to the exact staging target or the
+parent-geometry proxy. Never descend into the receptacle or release with
+attach; rerun the same Place or Insert expert for final interaction.
+
+Do not stop merely because static views cannot expose the hidden lower edge
+before this bounded test. Conversely, this rule never treats absence of visible
+damage as proof that an arbitrary diagonal or horizontal path is clear.
+
+The permitted clearance is **0.10-0.14 m**, preferring **0.12 m**. Preserve
+the current wrist orientation. Preserve gripper closure for Place or Insert;
+for every other skill require a verified safely empty gripper and preserve its
+state. Check the swept volume of the robot and any held object. Use only the
+minimum clear staged motion needed to reach this high pose. Attach must not
+touch the target, enter a container or mechanism, actuate a fixture, release an
+object, or perform the final skill interaction.
+
+After verifying arrival, pop the relocation branch and rerun the **same skill**
+with the **same atomic instruction** and its normal full-phase step budget.
+That VLA expert owns final approach, contact, actuation, alignment, release,
+and completion. This is one relocation-and-rollout cycle per verified
+no-progress decision. If localization or swept-path clearance is unreliable,
+do not guess a waypoint. Verify again after the rerun before selecting any
+further recovery.
+
+### Stalled Place or Insert Recovery at a Fixture Entrance
+
+Use this recovery for a front- or side-opening fixture such as a microwave,
+drawer, rack, or caddy. It is separate from open-top extraction: never lift
+blindly into a solid roof or overhang.
+
+After each Place or Insert call at an entrance, ask `task_verification` to
+compare previous and current observations of the same object and opening.
+Record observation revisions, visible progress, gripper command, retained
+capture evidence, release evidence, and contact location in PLAN. A static
+view, `success=false`, or one unfinished rollout does not establish stalling.
+
+Immediately before each Place or Insert call at a front- or side-opening
+fixture, record the calibrated EEF position as
+`pre_fixture_skill_position_m`, the observation revision, the verified held
+state, and any measured entrance-approach direction. If that call moves the
+object toward the entrance and no intervening robot action or fixture-state
+change occurs, the current-to-recorded-start vector is a documented reverse
+direction for the **first short clearance test only**. It does not prove that
+the recorded endpoint or any longer extrapolated path is clear.
+
+The default stall trigger remains three freshly verified calls that leave the
+same object at the same entrance with `progress: none` while the requested
+relation remains false. For a fixture with a solid roof or overhang, such as a
+microwave, drawer, rack, or caddy, arm the first short outward clearance test
+after the **first** fresh `outcome: not_achieved, progress: none` result when
+all of the following hold:
+
+- the intended object was positively verified held before the current Place or
+  Insert phase;
+- no action commanded the gripper open and there is no affirmative evidence of
+  release, drop, wrong-object contact, deformation, or mechanical pinning;
+- a pre-contact exterior anchor or a measured entrance-outward direction was
+  recorded before the interaction, or the immediately preceding Place/Insert
+  call provides the documented reverse vector defined above; and
+- current observations show no obstacle crossing the short reverse corridor.
+
+Prefer current positive evidence that the object is still between opposing
+fingers. If that contact is occluded, the gates above are sufficient for this
+single initial test; do not wait for two additional no-progress calls, repeat
+an unchanged Place/Insert, or stop merely because current capture cannot be
+seen. This early trigger always authorizes the first **0.03-0.04 m** reverse
+segment. It may authorize one second **0.03-0.04 m** segment under the stricter
+post-motion co-movement gates in step 3 below; it never authorizes a third
+segment while the held/empty state remains occluded.
+
+This exception is safe for either unresolved branch: if the object remains
+held, the closed gripper withdraws it; if it was released, the gripper retreats
+without reacquiring it. Occlusion alone does not justify a fourth unchanged
+skill call or an immediate stop, but it also does not authorize a guessed
+direction, diagonal sweep, rotation, or gripper actuation.
+
+1. Read the current calibrated EEF pose. Determine the outward direction from
+   measured entrance geometry or the last documented clear approach segment.
+   When the early solid-roof trigger is used, the reverse of the immediately
+   preceding documented Place/Insert entry vector is also grounded for the
+   first short clearance test.
+   `post_pick_recovery_position_m` is only a candidate: use its
+   current-to-anchor vector when that pose was recorded outside and before
+   fixture contact and the fixture or door state has not materially changed.
+   Whole-fixture segmentation is not mandatory for this validated reverse
+   path. Move away from the opening, never deeper into it.
+2. Preserve current EEF Z, wrist orientation, and gripper command. Use
+   position-only `move_linear` in **0.03-0.04 m** outward segments with about
+   **20-30 path steps** and **5-10 settle steps** per segment. Permit at most
+   **five segments / 0.18 m cumulative commanded path** in the single recovery
+   sequence. These are ceilings, not required travel.
+3. After every segment, re-read robot state and verify actual displacement,
+   increasing entrance clearance, and the current held/empty state. When the
+   first segment converged but capture remains occluded, permit exactly one
+   second segment under the fallback only if fresh matched views establish all
+   of the following: the visible object and gripper translated coherently in
+   the grounded outward direction; entrance clearance increased; the gripper
+   command remained closed; there is no affirmative release, drop, pinning,
+   deformation, or new obstacle evidence; and the next short continuation of
+   the same corridor is not visibly blocked. Use the actual first-segment
+   displacement and current observations to ground this continuation rather
+   than blindly extrapolating the old anchor vector. Keep the two fallback
+   segments at or below **0.08 m cumulative commanded distance**. After the
+   second segment, or before any third segment, require fresh evidence of either
+   retained capture or an empty gripper with no snag. A non-convergent motion
+   is not arrival; do not repeat it, increase its budget, or continue blindly.
+4. Finish retreat only when the object if held, fingers, and wrist are outside
+   and separated from the entrance with room for a fresh approach. When
+   geometry supports it, approximately **0.08-0.12 m** object-to-entrance
+   clearance is a useful reference, not a fixed EEF displacement. Reaching the
+   saved anchor alone is insufficient if it is still near the opening.
+5. Branch from the verified post-retreat state:
+   - object retained: when the current phase has an armed, previously verified
+     `fixed_destination_staging` for a rack/stand, first return to that same
+     cached source-facing exterior staging region. Treat the retreat endpoint
+     only as clearance. Use a visibly clear fixture-exterior route, preserve
+     wrist orientation and gripper closure, use one complete geometric leg for
+     each verified-clear vertical or horizontal portion, and do not cross the
+     fixture interior or change to a nearer/opposite entry face. Re-read state
+     after every commanded leg. Require
+     retained capture, exterior clearance, the cached entry-plane signed
+     distance, and lateral-footprint bounds to be verified again. If the
+     original route is no longer valid, obtain fresh fixture geometry; do not
+     call Place from the retreat endpoint or invent a replacement face. For all
+     fixture entrances, once any required source-facing return is complete,
+     compare current EEF height with the last verified pre-contact exterior
+     anchor for this entrance. If the retreat left the held object noticeably
+     higher than that valid entry state (approximately **0.02 m or more**), and
+     the complete object/finger/wrist assembly is already outside the fixture
+     with a visibly clear vertical swept volume, use one position-only vertical
+     `move_linear` at the verified exterior staging XY to normalize toward the
+     saved exterior-anchor height. Clamp this downward adjustment to
+     approximately **0.02-0.03 m**, preserve wrist orientation and gripper
+     closure, and never descend below the saved exterior-anchor height. Keep
+     the carried object's lowest point visibly clear of the open door, sill,
+     tabletop, and fixture body. Do not perform this descent while any part of
+     the assembly remains beneath a roof or overhang, when retained capture is
+     uncertain, when the current height is already at or below the valid
+     exterior entry height, or merely because a lower pose appears convenient.
+     Re-read state and verify actual descent, retained capture, exterior
+     separation, and renewed approach room. Then allow one fresh Place or
+     Insert call with the original atomic instruction and normal full-phase
+     budget;
+   - gripper empty and object positively supported in the requested goal:
+     complete the phase and advance;
+   - gripper empty and object visibly outside the goal but recoverable: return
+     to the matching atomic Pick phase from the actual state;
+   - support, identity, or clearance still uncertain: obtain fresh evidence;
+     do not Close, reopen, or actuate the gripper merely to inspect.
+
+Consume this allowance once per verified stall; evaluator feedback turns do
+not reset it. Do not use Open or Close as generic unjamming actions while the
+gripper or target occupies the door path. If neither a grounded reverse path
+nor the initial clearance-test gates are available, record the concrete missing
+evidence instead of issuing another unchanged Place or Insert call.
+
 ## Success Check
 
 After every `execute_robot_action`, re-read `ROBOT_STATE.md`. If the fresh
-`robots.libero_mujoco.success` value is `true`, stop immediately; otherwise,
-reassess the current subgoal.
-
-## Task Route
-
-Choose one of the following routes before the first robot action. An earlier
-route takes priority over a later route.
-
-### VLA-Only Contact Tasks
-
-For microwave and moka-pot tasks, use only `vla_execute` for normal robot
-control. `object_location` may still measure targets and obstacles because
-observation is not robot control. This route overrides the default attach-based
-control workflow below, but it does **not** override phase-local VLA
-instructions or skill routing. Rule-motion exceptions are the single
-`Stalled Held-Object Place Recovery` and the empty-gripper staging in
-`Verified Wrong-Object Pick Recovery` and `Confirmed No-Progress Pick Recovery`
-below, only when their respective
-trigger and swept-path safety conditions are satisfied. These exceptions do
-not authorize ordinary attach approach, localization-based transport, or
-repeated reset motions.
-
-Wine-bottle tasks are not globally VLA-only. Route their movable-object phase
-through the normal Pick-to-Place workflow below. When the requested destination
-is a narrow elevated rack or stand, the measured fixed-destination staging rule
-below takes priority over the default direct Pick-to-Place handoff; Place still
-owns the final alignment, insertion, and release.
-
-Split every multi-phase mission into separately verified VLA phases. Every
-`vla_execute` call must describe only the current unfinished phase and select
-exactly the matching expert:
-
-- grasp or lift a movable object: `skill: "pick"`
-- insert, set down, or release a held object: `skill: "place"`
-- open an articulated fixture: `skill: "open"`
-- close an articulated fixture: `skill: "close"`
-- rotate or actuate a stove control: `skill: "turn"`
-
-Never send a complete multi-phase mission to one adapter. In particular, do
-not use an instruction such as `put the mug in the microwave and close it`
-with only `skill: "place"`. Use the VLA skill's phase-appropriate step-budget
-guidance instead of assigning `step: 320` to every phase. After each phase,
-re-read `ROBOT_STATE.md`; when phase completion is visually uncertain, call
-`task_verification` before selecting the next expert.
-
-Examples:
-
-- Microwave: `pick` the mug -> `place` the held mug inside the microwave ->
-  `close` the microwave door. Add an `open` phase first only when the door
-  actually blocks access.
-- When the mission explicitly requests turning on the stove: `turn` on the
-  stove -> `pick` the moka pot -> `place` the held moka pot on the stove.
-  A placement-only request, including placing both pots on the stove, requires
-  only Pick/Place phases. Do not infer a Turn prerequisite from the presence
-  of a stove or from an assumed cooking workflow.
-
-### Staging for Relative-Position Placement
-
-For a movable object to be placed on an open support beside a reference object
-(for example, to its left or right), use this route for that object's phase:
-
-`localize source and destination region -> high pre-Pick attach -> Pick ->
-verify secure lift -> constant-Z XY attach -> Place`
-
-This route takes priority over Direct Visual Pick and the default direct
-Pick-to-Place handoff for this phase only. It does not apply merely because
-left/right identifies a source or a named receptacle (such as the left plate),
-and it does not apply to placement on or inside the reference object. The
-earlier VLA-only route still takes priority; fixed-fixture insertion and
-rack/stand staging retain their separate rules.
-
-For directional relations such as "left of" or "right of", establish one task
-reference frame before choosing a transport target. Use that same frame for
-localization, transport, and verification. Do not silently substitute the
-robot's own left/right, another camera's image left/right, or an assumed
-world-axis sign. A camera being designated as the observation reference does
-not by itself establish the task's directional convention.
-
-Declared task-frame convention for all tasks using this embodiment profile:
-`task_right_world = [0, 1, 0]`, `task_left_world = [0, -1, 0]`.
-For every task-level left/right relation, including source identification and
-destination selection, right means increasing world Y relative to the named
-reference; left means decreasing world Y. This is the configured directional
-convention, not a visual hypothesis or the robot's own left/right. Record it
-in PLAN.md and pass it to both object_location and task_verification. Do not
-ask them to rediscover the meaning of right from an arbitrary camera view.
-This profile-wide declaration defines vocabulary; it is not a claim that every
-benchmark variant's goal predicates have been validated against it.
-The convention supplies direction only: measure the reference object and
-support geometry to choose a placement region with object-size and obstacle
-clearance; it supplies neither a fixed landing coordinate nor proof of success.
-
-Ask the perception subagent to independently identify the requested side in a
-designated reference view consistent with the task frame, then use localization
-and camera geometry to ground that region in world coordinates. Do not supply
-an assumed axis direction for the subagent to merely confirm. Record the task
-frame, reference view, requested side, and grounded destination region in
-PLAN.md, and pass the same frame and view to subsequent verification calls.
-If the frame cannot be established or observations disagree, keep staging
-pending and resolve the ambiguity before issuing a transport `move_linear`.
-
-1. Before Pick, localize the source, the reference, and clearance-critical
-   obstacles. Resolve the requested spatial relation in the task's reference
-   frame, not from image-left/right or an assumed world axis. Identify a clear
-   destination region on the support, allowing for the source object's extent.
-   Record `relative_position_staging: armed` in PLAN with the reference frame,
-   measured source top, destination region, and obstacle geometry. If these
-   cannot be established, record `relative_position_staging: pending` and
-   obtain observations; do not guess coordinates or silently bypass staging.
-2. With the empty gripper, complete one high, non-contact pre-grasp attach using
-   `move_linear` and the High Non-Contact Staging rules below. The final target
-   is approximately `measured_top_z + 0.12 m`; higher transit clearance is not
-   part of this final offset. Keep XY centered unless observed obstacles require
-   an offset toward free space. Leave final descent, grasp orientation, closure,
-   and lifting to Pick.
-3. Call Pick with the unchanged local grasp instruction and verify the intended
-   object is securely held, unsupported, and lifted. An uncertain grasp does
-   not authorize transport. Read the current calibrated EEF pose and cache its
-   Z as `relative_transport_z_m`. Check the full swept volume of the carried
-   object, fingers, wrist, and arm using fresh observations. Invalidate cached
-   destination geometry if the reference or relevant obstacles have moved.
-4. Choose a coarse destination EEF XY consistent with the measured destination
-   region and the observed grasp offset/extent. Do not equate an object landing
-   point with an EEF target, invent an unseen offset, or re-localize the held
-   object to derive repeated corrections. If clearance or grasp geometry is
-   unresolved, reassess before moving.
-5. Use `move_linear` with `position_m: [target_x, target_y,
-   relative_transport_z_m]`. Preserve the current orientation (omit orientation
-   parameters) and gripper closure. Keep this same Z for every transport
-   segment: do not insert a post-Pick lift, height normalization, or descent.
-   Use a clear same-height XY detour if the direct path is obstructed. If no
-   safe, reachable same-height route is established, reassess; do not change Z
-   automatically or force a blocked translation.
-6. Complete only one transport sequence. After each segment, re-read state;
-   non-convergence does not establish arrival and must not trigger an identical
-   retry. Verify grasp preservation once at the destination, then immediately
-   call Place with the original local relation, such as `place <object> to the
-   right of <reference>`. Place owns final alignment, descent, and release.
-   Do not add another attach correction or repeat Pick while correctly holding
-   the object. Stop immediately whenever the environment reports success.
-
-The constant-Z restriction applies only to post-Pick attach in this route;
-pre-grasp attach may change height, Pick may lift, and Place may descend.
-
-### High Non-Contact Staging Before Pick
-
-Outside the relative-position staging route above, the Direct Visual Pick
-rule below takes priority for a clearly visible,
-unambiguously identified, locally reachable cup or other affordance-sensitive
-target on its first attempt. Available center coordinates alone do not justify
-attach. For other eligible approaches outside the VLA-only route, prefer one
-coarse attach staging motion before
-Pick when `object_location` provides reliable object-top geometry and the
-empty-gripper path can be staged through demonstrably clear space. Stop
-approximately **0.10–0.14 m above the measured object top**, preferring
-**0.12 m**. Remain non-contact and leave grasp-side choice, wrist adjustment,
-final descent, contact, closure, and lift to Pick. If localization or path
-clearance is unreliable, skip attach and use Direct Pick rather than guessing
-a waypoint.
-
-For an authorized staging motion, record the measured world-frame top height
-and final target separately from any transit waypoint. Use
-`final_staging_z = measured_top_z + 0.12 m` by default (allowed clearance
-0.10–0.14 m). Use `center_z + size_z / 2` as the top only when the reported
-geometry actually describes world-vertical bounds; do not treat a tilted
-object's local size axis as its vertical extent. Never add half-height twice,
-extra safety margins, or the transit clearance to this final target. A higher
-transit waypoint may clear obstacles, but descend through verified free space
-to the final staging height before handing off to Pick. If that final pose is
-unsafe or unreachable, replan rather than treating a higher waypoint as arrived.
-Keep XY centered by default. Offset only toward observed free space when the
-centered approach would conflict with an obstacle, protruding handle, or an
-already placed object. Do not use a fixed left/right rim offset or choose the
-final grasp contact with attach.
-
-### Direct Visual Pick for Affordance-Sensitive Grasps
-
-Apply this default only when Staging for Relative-Position Placement has not
-selected the current object's phase.
-
-When grasp success depends on selecting a view-dependent affordance rather than
-approaching the object's bounding-box center, let the Pick expert own the visual
-approach. Typical evidence includes a narrow handle, an open vessel rim, a thin
-edge, a concave opening, or another grasp region whose useful side and wrist
-orientation must be chosen from the current image.
-
-Use this route only when the intended object is clearly visible, unambiguously
-identified, locally reachable, and not separated from the end effector by a
-cluttered or occluded transit path. Select it from observed grasp geometry, not
-from an object-class name alone.
-
-For a visible, locally reachable vessel or handled object whose rim, opening,
-handle, side wall, or narrow edge provides the grasp affordance, Direct Pick is
-required on the first attempt when these visibility, identity, reachability,
-and clear-access conditions hold. Do not insert attach just because localization
-returned a center and size. Never turn the localized object center into a low
-pre-grasp target. High staging is reserved for an applicable disambiguation
-rule, a measured obstruction that defeats direct access, or the verified
-wrong-object / confirmed no-progress recovery rules below. It must use reliable
-object-top geometry and a clear path. Pick still owns approach-side choice,
-wrist pose, final descent, contact, closure, and lift.
-
-- Do not execute an attach `move_to_pose` or `move_linear` toward a low target
-  at the localized object center before Pick. `object_location` may establish
-  identity, object-top height, and obstacle context. An authorized high staging
-  target must be computed from the measured top surface and remain non-contact.
-- Call `vla_execute` directly with `skill: "pick"`, the unchanged phase-local
-  grasp instruction, and approximately **50–70 steps**, preferring **60**, so
-  Pick can choose the approach side, wrist pose, final alignment, contact, and
-  closure without continuing far beyond an early successful lift. Verify at
-  that boundary and use one **20–30 step** continuation only when the same Pick
-  phase is visibly incomplete but still making useful progress.
-- Apply the normal secure-lift verification gate afterward. An exhausted step
-  budget or mere contact does not complete the grasp.
-- This route owns only the grasp approach. After a verified lift, follow the
-  Pick-to-Place handoff below. Normally Place owns the full continuation; when
-  measured fixed-destination staging was armed before Pick, attach may perform
-  only that one coarse non-contact transport and Place still owns final
-  destination approach, alignment, and release.
-- Decide the Pick route independently of the later transport route. In
-  particular, object-to-destination distance must never justify pre-Pick rule
-  motion. Use Direct Pick on the first clear, unambiguous, reachable attempt;
-  high staging needs one of the explicit triggers above, not geometry alone.
-  Never add lateral grasp-side
-  selection or a low object-center approach with attach.
-
-### Same-Class Instance Disambiguation Before Pick
-
-Use one coarse, empty-gripper attach approach before Pick when all of the
-following are true:
-
-- two or more movable objects are visually near-identical in class, color, and
-  shape;
-- exactly one of them is the current target, distinguished primarily by its
-  initial support or spatial relation, such as `on the stove`, `on the wooden
-  cabinet`, or `next to the ramekin`;
-- `object_location` distinguishes the target from the distractor(s)
-  with a usable target position and the empty-gripper path can be kept clear.
-
-This is a narrow target-selection exception to Direct Visual Pick, not a
-generic viewing improvement. Objects that are already distinguishable by
-color, appearance, or semantic role do not satisfy it. Neither do phases in
-which all same-class objects are valid targets in sequence.
-
-Before Pick, delegate a focused `object_location` request with
-`required_targets: ["grasp_target"]`. Define `grasp_target` in the task using
-the original full target description and identity-defining relation. Prioritize
-this object's geometry; inspect other plausible instances and its reference
-support for identity checks, without requiring a full scene inventory of
-coordinates. Never use the reference support's center as the target position.
-Check `output.target_resolution.complete` and the required object's `found`
-value, not the outer `status: success`. These fields establish measured target
-geometry, not whether visual target identity is known. A partial localization
-is not target localization. If the target is missing, make at most one additional focused
-localization request for that same target and relation, with fewer irrelevant
-objects. Preserve the required key and original identity; do not substitute a
-more easily localized distractor. Record this retry in PLAN.
-
-In that focused retry request, explicitly ask for short appearance-only SAM3
-prompts (for example `bowl` or `patterned bowl`) rather than another longer
-relational phrase. Preserve the full original target relation in the delegated
-task and require cross-view selection of the matching physical instance from
-all returned mask ranks (up to four per prompt/view). Keep only relevant
-reference objects. Each required-target delegation uses one segmentation batch;
-do not turn the one retry into repeated internal segmentation cycles. A broad
-mask prompt does not make other same-class objects eligible grasp targets.
-
-When reliable target geometry is available, record the target's initial support
-relation and available distractor geometry in PLAN. With the gripper open and
-empty, use attach's staged clear-space
-motion to stop roughly **0.10–0.14 m above** the measured top of the selected
-target, preferring **0.12 m**. The
-approach must remain non-contact: do not descend to the object center, enter a
-bowl or vessel, choose a grasp side, close the gripper, or disturb either
-instance. Then immediately call `skill: "pick"` with the unchanged phase-local
-instruction including the discriminating relation. Pick owns the final visual
-alignment, wrist pose, contact, closure, and lift. Check the actual final EEF
-position against the measured staging target before Pick. A submitted motion,
-or non-convergence without actual arrival, does not establish target staging.
-
-If the focused retry still lacks measured target geometry, separate identity
-from geometry instead of treating both as unresolved:
-
-- Obtain fresh `task_verification` evidence (or reuse the latest verification
-  only if the scene has not changed) that identifies the intended instance by
-  its original support/spatial relation across views, distinguishes the
-  distractor(s), and confirms an empty gripper and a visible, supported target.
-  Ask for visible identity/contact evidence, not a certificate of world-space
-  path clearance. Record that evidence and the missing geometry separately in
-  PLAN. A generic `outcome: achieved` without these predicates is insufficient.
-- If identity is confirmed, the target is visibly accessible in the normal
-  Pick workspace, and no observed obstruction or unsafe contact requires a
-  geometric detour, authorize one monitored Direct Pick attempt without attach.
-  Use the unchanged relation-bearing local instruction and an initial
-  **30–40 steps**, then verify intended-target engagement and progress. Permit
-  one **20–30 step** continuation only if the same intended-target approach is
-  visibly progressing. Preserve a verified correct grasp and hand off normally.
-  On evidence of wrong-target engagement, interrupt/reassess and follow the
-  appropriate recovery; do not automatically open an uncertain grasp.
-- This identity-confirmed, geometry-missing route explicitly overrides the
-  initial staging requirement above. Missing metric coordinates alone must
-  not cause `stop` when this route's conditions hold. Do not guess coordinates,
-  use reference-object centers, or repeat the fallback from an unchanged setup.
-- If identity itself remains ambiguous, or an observed obstruction makes the
-  direct approach unsuitable, do not blind-pick. Report the specific remaining
-  blocker and reassess; do not repeat localization indefinitely.
-
-This fallback applies only to an initial Pick with no confirmed wrong-object
-acquisition; it does not bypass verified wrong-object recovery. Clear
-unambiguous Direct Pick and interchangeable-target routes remain unchanged.
-
-After a verified wrong-instance Pick, use `Verified Wrong-Object Pick Recovery`
-below. Unlike this initial disambiguation exception, that recovery also applies
-to targets and distractors distinguishable by color or appearance.
-
-This exception ends when Pick begins. Once the intended object is verified as
-securely lifted, this disambiguation rule itself never authorizes further
-attach motion. Follow either the normal direct Pick-to-Place handoff or the
-separate relative-position or measured fixed-destination staging route when
-its gates were established before Pick.
-
-### Verified Wrong-Object Pick Recovery
-
-Trigger this recovery only when observation or verification establishes that
-the gripper has acquired an object that is not an eligible target for the
-current mission phase. Different color, appearance, class, or assigned role
-can establish a mismatch; near-identical appearance is not required. An
-unverified lift, an empty-gripper miss, or uncertain identity alone does not
-trigger release. Another eligible interchangeable target is not a wrong pick.
-
-1. Record the intended target, the observed wrong object, and mismatch evidence
-   in PLAN. Pause the incorrect Pick; do not continue carrying the wrong object
-   toward the intended destination.
-2. Safely return the wrong object to a suitable support, using Place if it is
-   suspended. Open only once it is visibly supported and release will not cause
-   a fall or disturb a completed relation. Confirm the gripper is empty and the
-   released object is stable before any pre-grasp staging.
-3. Jointly re-localize the intended target and the mistaken distractor with
-   explicit appearance/role cues and exclusions. Preserve original destination
-   bindings and completed relations. Record usable target-top geometry and a
-   clear approach path in PLAN.
-4. Before retrying Pick, complete one high, non-contact attach staging sequence
-   above the intended target: roughly **0.10–0.14 m above its measured top**,
-   preferring **0.12 m**. Use separate clearance, horizontal translation, and
-   descent segments when needed; never sweep diagonally through clutter. Keep
-   the gripper empty and leave grasp-side selection, wrist alignment, final
-   descent, closure, and lift to Pick. Check actual arrival: non-convergence
-   does not count as completed staging.
-5. Then call Pick with the original phase-local target description, including
-   its distinguishing attributes or required relation. Verify target membership
-   and secure lift before advancing to Place.
-
-This recovery takes priority over Direct Pick, including the VLA-only route's
-normal empty-gripper approach restriction. It permits only this measured
-pre-Pick reset, not attach transport after a correct grasp. If localization or
-path clearance is unreliable, obtain new observation/geometry rather than
-guessing a waypoint or repeating the same Pick from the same setup. If another
-wrong pick occurs after staging, reassess the target binding and approach;
-do not blindly repeat the same release/staging/Pick cycle.
-
-### Confirmed No-Progress Pick Recovery
-
-After two consecutive Pick chunks without meaningful approach, closure, or
-lift progress, first obtain fresh verification. Staging is allowed only when
-the gripper is confirmed empty, the target remains supported, and retreat will
-not snag it. An uncertain grasp or an occluded support boundary is not evidence
-of an empty gripper: inspect again before moving. Preserve a verified correct
-grasp and hand off to Place; continue a visibly progressing Pick with its normal
-bounded continuation instead of resetting it.
-
-For confirmed empty-gripper no-progress, refresh target and obstacle geometry
-and perform one high non-contact restaging sequence using the top-height and
-XY rules above, then retry the same local Pick. This is a narrow pre-Pick
-exception to Direct Pick and VLA-only approach restrictions. Do not issue an
-independent gripper-open command as a routine reset. Record the recovery in
-PLAN; if the retry again makes no progress, reassess geometry or strategy rather
-than cycling identical restaging motions. It never permits rule transport of
-a held object.
-
-### Pick-to-Place Handoff
-
-For a task whose next semantic phase after grasping is placement, use this
-default chain:
-
-`skill: "pick" -> verify secure lift -> skill: "place"`
-
-- A completed Pick call is not enough. Advance only after the intended object
-  is explicitly verified between the fingers, unsupported, and visibly lifted.
-- At that successful verification, read the calibrated current end-effector
-  position from `ROBOT_STATE.md` and cache it in the PLAN as
-  `post_pick_recovery_position_m`. This is only a candidate recovery reference:
-  Pick may already have transported the object near the destination before
-  verification. Record whether the object, fingers, and wrist are clear of the
-  entrance and have room to re-approach; a successful lift alone does not
-  establish this. Recording the pose does not authorize motion before Place.
-- Once that verification succeeds, update the PLAN pointer and immediately
-  call `vla_execute` with `skill: "place"` and the unchanged phase-local
-  destination instruction, unless relative-position staging or the measured
-  fixed-destination staging rule was explicitly armed before Pick.
-- Do not call `object_location`, attach, `move_to_pose`, `move_linear`,
-  `set_gripper`, or another Pick chunk between verified Pick and Place outside
-  those explicitly armed staging routes. Do not localize the held object or
-  turn raw object and destination centers into a carried-object displacement.
-- On the direct route, Place owns the complete learned continuation including
-  lift and transport. After either authorized staging route, Place owns
-  the remaining destination approach, alignment, lowering, insertion, and
-  release. Use about **100–140 steps** initially and rely on the phase monitor
-  to stop early.
-- For a narrow or pose-sensitive insertion, use **120–160 steps**. If the same
-  Place behavior is visibly progressing but incomplete, allow one **20–40
-  step** continuation without attach or a gripper reset.
-- If Pick is not verified, remain in Pick. If the held object visibly drops,
-  return to Pick. Never call Place with an empty or uncertain gripper.
-
-This direct handoff remains the normal workflow, but it is subordinate to an
-armed relative-position or measured fixed-destination staging route. Distance
-alone, a convenient destination center, or an ordinary container never
-authorizes rule transport.
-
-### Measured Fixed-Destination Staging Before Place
-
-Use one coarse attach staging sequence between a verified Pick and Place when
-the destination is a fixed support or fixture for which either:
-
-- an adjacent support is visually easy to confuse with the requested landing
-  surface, such as a burner beside a cabinet top; or
-- the requested landing is a narrow elevated rack or stand whose exterior
-  entry region must be approached before learned final placement.
-
-A stove landing adjacent to a counter or cabinet and a narrow wine-rack
-landing are qualifying examples. Do not classify either as an ordinary direct
-handoff merely because the destination is visible or the Place expert can
-perform learned transport. Apply the same test to other fixtures from their
-observed geometry rather than from a task ID.
-
-This is not a route for every receptacle. When either criterion above is
-present, destination localization before Pick is mandatory: jointly localize
-the movable target, the fixed destination geometry, and relevant adjacent
-obstacles. Do not let the normal direct handoff bypass this planning step.
-Record exactly one of the following in the PLAN before the first Pick call:
-
-- `fixed_destination_staging: armed`, together with the requested support or
-  entry relation, measured destination geometry, nearby obstacles, and a clear
-  surface-above or fixture-exterior staging region; or
-- `fixed_destination_staging: required_pending` for a rack or stand whose
-  usable exterior target still requires narrower localization; or
-- `fixed_destination_staging: unavailable`, together with the concrete failed
-  localization, identity ambiguity, or swept-path safety reason.
-
-If localization provides a usable, unambiguous destination and a clear swept
-path, arm the route and execute it after Pick; this is not optional. Use the
-direct Place fallback only when the PLAN records `unavailable`. A preference
-for learned transport, destination distance, or visual confidence without the
-required measurement is not a valid reason to mark it unavailable.
-
-For a rack or stand, staging is a hard prerequisite for Place and the direct
-fallback in the preceding paragraph does not apply. Record
-`fixed_destination_staging: required_pending` when rack geometry is not yet
-usable, retry a narrower destination-localization request, and do not Pick or
-Place until a fixture-exterior staging target has been armed. After Pick, do
-not change an armed rack route to `unavailable` merely because a verifier cannot
-semantically name the entry normal or cannot visually certify every point of
-an otherwise measured clear corridor.
-
-When the rack body or landing bounds are measured but an explicit entry normal
-is absent, derive a conservative exterior direction geometrically. Project the
-initial movable-object-to-rack-center vector into the horizontal plane, select
-the source-facing nearest exterior face of the oriented rack bounds, and place
-the staging point **0.04–0.06 m outside** that face. Retain the verified
-post-Pick end-effector height only when it lies in the calibrated reachable
-transport band. If it is too high for reliable horizontal motion, first lower
-vertically at the current source-side XY through verified free space; if it is
-too low for carried-object clearance, first make one small vertical lift. Then
-use separate axis-simple segments through measured open space. The staging
-endpoint must remain outside the rack bounds; it is not the final insertion
-target. Do not classify missing semantic entry labels alone as `unavailable`.
-
-After the intended object passes the secure-lift gate:
-
-1. Keep the gripper command unchanged and do not localize the held object.
-2. Account for the object's initially measured size and its visible hanging
-   extent below the end effector. For an exposed support, establish sufficient
-   vertical clearance before horizontal transport. For a rack or stand, first
-   choose a reachable transport height close to the post-Pick pose. If the
-   current end effector is above the reliable transport band, lower vertically
-   at the current source-side XY until it re-enters that band; if it is below
-   the required measured clearance, lift vertically only as much as needed.
-   In the current LIBERO Panda calibration, treat an EEF Z above approximately
-   **1.32 m** as the high transport regime and, when the source-side vertical
-   corridor is clear, lower toward **1.30 m or slightly below** before any
-   horizontal rack transport. This is a calibrated reachability guard, not a
-   destination-height estimate and not a final placement target.
-   Perform this height normalization as its own segment through verified free
-   space. Do not require the carried object to clear the full top of the
-   fixture, and do not sweep it diagonally through a cabinet, rack, stove edge,
-   or another object.
-3. Holding the normalized transport height, translate horizontally through
-   clear space toward one cached, destination-relative staging region. For an
-   exposed support, stop with the carried object roughly **0.08–0.12 m above**
-   the requested landing surface. For a rack or stand, stop roughly
-   **0.04–0.06 m before** its usable entry/landing region along the observed
-   entry normal. Before handing off to Place, establish a compact exterior
-   pre-place pose: when measured free space permits, make one short vertical
-   adjustment of approximately **0.03–0.06 m** at that exterior XY to reduce an
-   excessive remaining height gap. Keep the carried object's lowest point
-   visibly clear of the fixture and landing surface throughout; if that
-   clearance is already small, retain the current height rather than forcing a
-   descent. Remain outside and noncontact, and leave final approach and
-   insertion to Place. A small separate
-   clearance lift of roughly **0.03–0.08 m** is allowed only when measured
-   geometry requires it and the resulting pose is demonstrably reachable;
-   never increase the end-effector height by more than **0.10 m** for this
-   staging route. Use **30–50 path steps** and **15–25 settle steps** for each
-   rack/stand `move_linear` segment instead of a minimal settling budget.
-   Specifically, do not compute rack staging height as rack-top height plus the
-   object's full hanging length plus clearance, and do not command a high pose
-   merely to put the object's bottom above the entire rack. Final lifting,
-   posture change, and insertion belong to Place.
-4. Do not move to the fixture center, enter a rack gap, touch the support,
-   rotate for insertion, lower into final contact, open the gripper, or release
-   the object with attach. Those operations belong to Place.
-5. Re-read robot state and verify that the same intended object remains
-   securely held. Then immediately call `skill: "place"` with the canonical
-   phase-local instruction, such as `place the bowl on the stove` or `place the
-   wine bottle on the rack`.
-
-Permit exactly one completed staged transport sequence. If any segment reports
-non-convergence, first verify the actual resulting state and grasp; do not
-blindly repeat or enlarge the motion. If the cached geometry or carried-object
-clearance proves insufficient during execution, record that concrete reason
-and use the normal direct Place handoff for an exposed support. For a rack or
-stand, do not invoke Place until the carried object has reached a verified
-fixture-exterior staging region; recompute one bounded alternative exterior
-route from the already cached fixture geometry instead of bypassing staging.
-This exception never permits attach to perform final placement or to push a
-released object into the goal relation.
-Before issuing the first staging motion, reject any target outside the
-calibrated reachable workspace. If the exterior corridor is blocked at the
-post-Pick height and no bounded reachable clearance lift opens it, record
-the blocked route and choose a different source-facing exterior candidate. For
-a rack or stand, unresolved safe staging blocks Place; it does not authorize
-direct learned transport. Do not try an extreme-height waypoint and wait for
-motion non-convergence.
-
-### Stalled Held-Object Place Recovery
-
-After each Place at a fixture entrance, ask `task_verification` to compare
-previous and current observations of the same target and entrance. Record the
-observation revisions, visible insertion progress, retained grasp, and contact
-location in PLAN. A single static view or repeated `not_achieved` outcomes do
-not prove stalling. If comparison images are unavailable, report progress as
-uncertain; do not invent temporal evidence or request identical observations
-indefinitely.
-
-Activate one local retreat after three freshly verified Place calls show the
-same target at the same obstruction with no meaningful insertion progress and
-the placement relation remains false. The object must still be visibly retained
-by the gripper and unreleased. Contact with or partial support from the entrance
-does not itself invalidate retention; check opposing-finger capture separately
-from support. Do not require a fully unsupported lift during insertion. Merely
-touching the object, an occluded grasp, or a past successful Pick is insufficient.
-Obtain further evidence if retention is uncertain; do not blindly retreat,
-repeat Pick, or issue a fourth unchanged Place call.
-
-This recovery overrides the VLA-only route for one bounded retreat sequence:
-
-1. Read the current calibrated EEF pose. Determine an outward direction from
-   measured entrance geometry or the last documented clear approach segment,
-   validated against current views. Treat `post_pick_recovery_position_m` as a
-   candidate reference, not an automatically safe or sufficiently distant
-   endpoint. Use its current-to-anchor vector only when the saved pose was
-   documented outside and before fixture contact, the same object remains
-   retained, and the fixture or door configuration has not materially changed.
-   Otherwise obtain an outward direction from entrance geometry or a documented
-   clear approach segment. Do not ask a visual verifier to re-prove the sign of
-   a calibrated vector or choose an axis from image-left. Move away from the
-   contact boundary, not deeper into it. Never aim at the
-   original object's unverified current coordinate or infer an exit direction
-   from image-left or an unrelated fixed world axis.
-2. Check the local swept path of object, fingers, and wrist. Do not sweep through
-   a door, lip, or overhang, blindly lift, or twist while pinned. A whole-fixture
-   bounding box or successful fixture segmentation is not mandatory for a
-   valid anchor-based reverse path. Reject it when current observations show an
-   obstacle across the reverse corridor, a changed door state, likely mechanical
-   pinning, or lost retention. Otherwise the first short reverse segment may be
-   used as the measured clearance test; lack of complete segmentation alone
-   must not cause another unchanged Place call or an immediate stop.
-3. Use position-only `move_linear` along the grounded outward direction in segments
-   of approximately **0.03–0.04 m**, with about **20–30 steps** and **5–10 settle
-   steps** per segment. Omit orientation and preserve gripper closure. After
-   every segment, re-read state and verify actual displacement, retention, and
-   increasing clearance. Permit up to **five segments and 0.18 m cumulative
-   commanded path length** in this single recovery sequence. These are ceilings,
-   not required travel distances; clamp each segment to the remaining allowance
-   and keep all waypoints reachable. If the anchor is still near the entrance,
-   continue beyond it only along an independently grounded outward direction
-   with a currently clear next segment. Do not extrapolate the anchor vector
-   alone as proof that space beyond it is clear.
-   A non-convergent motion is not arrival: inspect its actual outcome and do
-   not repeat it, enlarge its budget, or continue to another segment blindly.
-4. Finish recovery only when the held object's body, fingers, and wrist are
-   outside and separated from the entrance, with enough free space for a fresh
-   approach and wrist alignment. Reaching the anchor or seeing the first small
-   gap alone is insufficient. For a small held object, approximately
-   **0.08–0.12 m of object-to-entrance clearance** is a useful starting reference
-   when geometry supports it, not a mandatory distance or an EEF displacement.
-   Adapt to object size, the open door, nearby obstacles, and reachability;
-   do not ask vision alone to certify a precise metric gap. Record the actual
-   retreat, retained grasp, and evidence of re-approach space in PLAN. If the
-   segment/distance limit is reached without that space, record the recovery
-   as incomplete and reassess rather than automatically retrying Place.
-   With retention and re-approach space verified, allow one fresh Place attempt
-   with the canonical local instruction and **120–160 steps**. Let Place choose
-   its wrist alignment in this free space; do not rotate while touching the
-   fixture or prescribe fixed task-specific Euler angles.
-
-If that attempt stalls again, mark this recovery exhausted and replan; neither
-a new wording nor evaluator continuation resets its allowance. If the object
-is visibly released outside the goal and the gripper is empty, return to Pick
-only after checking that the empty gripper is free of fixture contact. If it is
-blocked, the same bounded local-retreat procedure may be used once for empty-
-gripper disengagement, with a clear path away from the dropped object; preserve
-the gripper command. It does not require the dropped object's top height, but
-does require its location relative to the exit corridor to be visually clear.
-Only then re-localize and reacquire the target. Record whether the held-object
-or empty-gripper branch consumed the single recovery allowance.
-
-Do not use Open or Close as generic unjamming actions while the gripper or target
-is against the door. A door-state change requires verified clearance from its
-swept path and evidence that changing the door state enables the next phase.
-Stop immediately when the environment reports task success.
-
-### Fixed Structures and Large Destinations
-
-Use the LIBERO fixture and region names that correspond to the task:
-
-- Microwave: `microwave_1`; its interior placement region is
-  `microwave_1_heating_region`.
-- Drawer cabinets: `wooden_cabinet_1` or `white_cabinet_1`; their drawer
-  interiors are `top_region`, `middle_region`, and `bottom_region`, producing
-  names such as `wooden_cabinet_1_top_region` and
-  `white_cabinet_1_bottom_region`. The cabinet top is `top_side`.
-- Two-layer shelf: `wooden_two_layer_shelf_1`; its regions are
-  `wooden_two_layer_shelf_1_top_region`,
-  `wooden_two_layer_shelf_1_bottom_region`, and
-  `wooden_two_layer_shelf_1_top_side`.
-- Wine rack: `wine_rack_1`; its bottle destination is
-  `wine_rack_1_top_region`.
-
-Before an optional empty-gripper attach approach or an explicitly authorized
-rule-based safety recovery near one of these structures, call `object_location`
-for the clearance-critical structure and objects. This geometry check does not
-by itself authorize localization or rule motion between verified Pick and
-Place. Only relative-position or measured fixed-destination staging armed
-before Pick or another stated safety exception may use the cached geometry in that interval;
-Place still owns final contact and release.
-
-Whenever an articulated structure changes state, invalidate nearby cached
-free-space paths before the next attach motion. Re-observe the next target and
-the moved structure together, evaluate the swept volume of the end effector,
-wrist, fingers, and any carried object, and select a pre-manipulation candidate
-from the currently measured free space. Do not encode a fixed approach side or
-task-specific offset. A non-convergent segment invalidates that candidate and
-requires a materially different collision-clear plan rather than more steps.
-
-`object_location` only measures geometry. Let VLA handle visual approach,
-handle contact, and opening or closing a drawer, cabinet door, or microwave door
-as one coherent action. Do not use attach to pull an articulated structure.
-
-When a task uses a relation such as "initially in the drawer" only to identify a
-movable object, that relation does not itself require opening or closing the
-drawer. If the object is already visible and accessible, localize it directly.
-If it is unclear whether the structure blocks visibility or access, call
-`task_verification` before the first robot action, except on the VLA-only route.
-
-### Drawer Approach and Placement
-
-For a task that requires placing a movable object into a drawer and then
-closing that drawer, use the default direct Pick-to-Place handoff, followed by
-safe empty-gripper egress and Close:
-
-`pick -> verify secure lift -> place -> verify release -> safe outward egress -> close`
-
-After release, rule-based motion is allowed only to move the empty gripper
-safely outward from the drawer before invoking `skill: "close"`.
-
-If the drawer initially blocks placement, open it first and then follow the
-same default direct Pick-to-Place chain.
-
-Treat an open drawer as an overhanging collision structure, not merely as a
-destination point.
-
-Before any rule-based vertical lift near a drawer, verify that the full vertical
-column above the end-effector and any held object is clear. If the gripper is
-under the drawer front, rim, cabinet body, or another overhang, do not command a
-vertical `move_linear`. Use the current phase's VLA expert to retreat outward
-through the visible opening until the end-effector is clear of the fixture.
-
-When a movable object will subsequently be placed into an open drawer, plan the
-pre-grasp relative to both the object and the drawer.
-
-Construct an outward direction in the table plane from the drawer opening or
-drawer-front center toward the object center. When safely visible and
-reachable, prefer an accessible grasp edge or rim on the object's outward side,
-away from the drawer. This keeps the wrist and forearm outside the drawer
-footprint during lift and transport.
-
-For an attach pre-grasp, shift the target from the object center toward that
-outward edge by a conservative fraction of the object's measured planar
-extent. Do not use a fixed world-axis offset, image-left/image-right rule, or a
-task-specific coordinate. Keep the approach above the object and leave final
-contact alignment to the Pick expert.
-
-If the outward edge is occluded, too close to another obstacle, or would require
-an unsafe wrist posture, use another visibly accessible edge or return to a
-centered pre-grasp. Keep the phase-local VLA instruction unchanged, for example:
-`pick up the black bowl`.
-
-When carrying an object to an open drawer, do not use the localized
-drawer-interior center as an end-effector target and do not stage the held
-object with attach. After secure-lift verification, immediately call Place with
-the phase-local drawer destination instruction. Place owns clearance, transport,
-drawer-entry alignment, lowering, and release.
-
-After the place expert releases an object inside a drawer, closing the drawer
-requires a separate egress gate:
-
-Before the hand obscures the drawer front, record any reliably observed drawer
-opening direction, exterior free-space region, and observation revision in
-PLAN.md. Reuse these only while the cabinet frame and relevant obstacles remain
-consistent with fresh observations; moving drawer fronts require updated
-positions. Missing or stale geometry is not permission to guess a retreat axis.
-
-Empty-gripper egress and re-staging are geometric motions, not Close or Place
-skills. Use position-only `move_linear` with a grounded clear path; do not send
-"withdraw", "move away", or "move higher" instructions to a skill LoRA as a
-substitute. Keep Close instructions phase-local, such as "close the bottom
-drawer of the cabinet". An executed command or exhausted VLA budget does not
-establish that the gripper actually withdrew.
-
-1. Verify the released object is supported inside the intended drawer and the
-   gripper is empty. Global task failure at this point does not prove that the
-   drawer still needs more closing motion.
-2. Before selecting `skill: "close"`, move the empty gripper outward through
-   the drawer opening by approximately **0.08–0.12 m**, along the opening
-   direction. The end effector, wrist, and fingers must all be visibly clear
-   of the drawer front, handle, rim, and cabinet overhang. Do not retreat by a
-   blind vertical lift while any part of the arm is under the fixture. Execute
-   this egress with position-only `move_linear` along a grounded clear path,
-   preserving the current wrist orientation and gripper opening. Check actual
-   EEF displacement and fresh visual separation before passing the egress gate.
-3. From that clear state, establish a drawer-relative pre-close orientation
-   instead of using a fixed world-frame Euler angle.
-
-   Treat the drawer as a local task frame:
-
-   - `drawer_up` is the normal of the drawer-bottom plane;
-   - `drawer_close` points from the open drawer front toward the cabinet
-     interior;
-   - `drawer_lateral` runs along the drawer-front edge or the handle's long
-     axis.
-
-   At the collision-free exterior staging pose:
-
-   - keep the tool approach axis approximately normal to the drawer-bottom
-     plane and directed toward it;
-   - align the gripper opening axis approximately parallel to
-     `drawer_lateral`, so the fingers present a horizontal cross-drawer contact
-     geometry;
-   - approach the drawer front from its open side, approximately along
-     `drawer_close`.
-
-   Infer this orientation from localized drawer geometry or visible handle
-   geometry. Do not use a fixed world-frame yaw or an image-left/image-right
-   rule. Perform any coarse rotation only after the gripper, wrist, and forearm
-   are fully clear of the drawer front, handle, rim, and cabinet overhang. If
-   the orientation cannot be inferred reliably, remain at a safe exterior
-   staging pose and let the Close expert establish the final contact posture
-   instead of inventing an Euler angle.
-
-   This is only a pre-close staging condition. Once `skill: "close"` begins,
-   allow the expert to tilt and rotate the wrist as required while establishing
-   contact and pushing the drawer closed.
-4. After the drawer-relative exterior staging pose is established, call
-   `skill: "close"` once for approximately **60–100 steps**, then verify the
-   state of the specifically requested drawer.
-5. After the first Close call, classify the currently visible state of the
-   specifically requested drawer without requiring temporal comparison:
-
-   - `fully_seated`: the drawer front is flush with its cabinet frame and no
-     meaningful opening gap is visible in the useful views;
-   - `almost_seated`: only a small residual opening, projecting edge, or
-     front-to-frame offset remains;
-   - `substantially_open`: a significant part of the drawer interior remains
-     exposed.
-
-   Also classify the current contact as `clear`, `possibly_pinned`, or
-   `uncertain`. Any consistently visible residual gap or front offset is
-   `almost_seated`, even when the drawer interior is no longer visible. If the
-   views do not resolve whether a small gap remains, use `uncertain` rather
-   than `fully_seated`.
-6. Use the current-state classification as follows:
-
-   - For `fully_seated`, finish the Close phase immediately.
-   - For `almost_seated` with clear contact, permit exactly one **20–30 step**
-     continuation with the same phase-local Close instruction.
-   - For `substantially_open`, `possibly_pinned`, or uncertain contact, do not
-     continue from the same pose.
-7. For a blocked or ineffective Close attempt, preserve any object already
-   placed inside the drawer and perform one structured recovery:
-
-   1. Read the current EEF pose and verify the gripper is empty. Use one
-      position-only `move_linear` outward along a reliably grounded local
-      escape direction, initially about **0.02–0.04 m**, with **20–30 steps**
-      and **5–10 settle steps**. Preserve orientation and gripper opening;
-      do not rotate or lift blindly while touching the fixture. This short
-      recovery segment is not the full post-Place egress distance above.
-      Re-read the actual EEF pose and request a before/after visual comparison
-      (`compare_previous=true`) to check displacement and increased clearance.
-      Only if the first segment converged and visibly improved clearance may
-      one further short segment follow along a freshly checked path. Do not
-      repeat or enlarge a non-convergent motion, treat missing comparison
-      evidence as success, or use a skill expert to bypass an unresolved exit.
-      Recovery passes only when the fingers, wrist, and forearm are visibly
-      clear of the drawer opening; partial EEF movement alone is insufficient.
-   2. In exterior free space, choose a materially different staging position.
-      Move modestly higher and/or laterally toward the visibly clearer side so
-      the forearm will not repeat the same collision with the handle, drawer
-      front, rim, or cabinet.
-   3. Preserve the current wrist orientation by default and let the Close
-      expert establish its next contact posture. Do not insert `move_to_pose`
-      between Close calls merely to impose a preferred orientation. A separate
-      orientation change is allowed only when current observations explicitly
-      show that wrist orientation caused the pinning and a reliable current
-      drawer task frame is available. Perform that one change entirely in
-      verified exterior free space; never use a fixed world-frame Euler angle
-      or infer an orientation after drawer localization failed.
-   4. Record the measured withdrawal and new clearance/contact-line evidence
-      in PLAN.md. Only after actual disengagement and materially changed
-      staging are verified, retry one phase-local `skill: "close"` call for approximately
-      **60–90 steps** and let the Close expert establish contact and perform the
-      push.
-
-   A position-only offset is the default recovery when it materially changes
-   the contact line and clears the wrist and forearm; it must not return to the
-   same blocked pose. Do not reopen the drawer, disturb an object already
-   placed correctly inside it, or route this recovery through the Pick or Place
-   expert.
-8. If the initial Close call and the one materially re-staged Close retry have
-   both ended with the specifically requested drawer still `almost_seated`, a
-   single guarded linear seating fallback is permitted. This is not a general
-   substitute for the Close expert and must satisfy every gate below:
-
-   - the gripper is empty;
-   - the preceding Place phase has released the intended object, the gripper is
-     empty, and there is no affirmative evidence that the object remains
-     outside the requested drawer or entered a different container; hidden
-     drawer contents alone do not fail this gate;
-   - only a small residual drawer gap remains;
-   - the wrist and forearm are not pinned, and the contact corridor is visibly
-     clear;
-   - a reliable current drawer task frame provides the unit
-     `drawer_close` direction; never infer the push from an image-left,
-     image-right, or fixed world-axis guess.
-
-   First disengage to exterior free space. Use `move_to_pose` there to establish
-   the drawer-relative orientation: gripper opening axis approximately parallel
-   to the drawer-front edge and tool approach axis approximately normal to the
-   drawer-bottom plane. Rotation must finish before renewed contact. Then place
-   the empty gripper at a verified pre-contact point immediately exterior to a
-   suitable broad region of the drawer front or handle, never inside the drawer
-   gap, and command exactly one short `move_linear` along `drawer_close`.
-
-   Compute the translation from the observed residual travel, with only a small
-   seating margin. Clamp total translation to approximately **0.015–0.04 m**,
-   use about **20–30 path steps** and **10–15 settle steps**, and preserve the
-   geometry-derived orientation. Re-read robot state afterward and judge the
-   benchmark result even if `move_linear` reports non-convergence: contact with
-   a seated drawer can prevent pose convergence after successfully closing it.
-   Never repeat the linear push, increase its displacement, push a neighboring
-   drawer, or use it when the drawer remains substantially open.
-9. Apply the same classification when Place unexpectedly leaves the requested
-   drawer nearly or fully closed before the planned Close phase. If the
-   environment goal is false and any residual gap or front offset remains,
-   treat closure as unfinished; do not open the drawer. If the empty gripper is
-   already in clear, useful contact with that drawer, use one **20–30 step**
-   seating continuation. If contact has not yet been established, first use the
-   collision-free drawer-relative exterior staging pose, then make one
-   phase-local `skill: "close"` call for approximately **40–60 steps** so the
-   expert can approach the small residual gap and seat the front.
-10. Once the requested drawer is visibly flush and seated, mark the local Close
-   phase complete. If the environment goal is still false, passively verify
-   containment or another unfinished relation. Hidden contents and an
-   `uncertain` containment result are not, by themselves, permission to reopen
-   a nearly or fully seated drawer for inspection. Select `skill: "open"` for
-   repair only when there is affirmative evidence that the intended object is
-   outside the requested container, in the wrong container, or otherwise must
-   be reacquired. Never repeat Open merely because the closed interior remains
-   invisible.
-
-### Movable-Object Tasks
-
-Use the following route for a normal pick-and-place task:
-
-`optional measured pre-pick approach -> VLA Pick -> verify secure lift -> VLA Place`
-
-An empty-gripper attach approach before Pick remains available when the target
-is not yet locally reachable and the measured path is demonstrably clear. It
-must stop before fine contact. Once Pick is verified, the default direct
-Pick-to-Place handoff above applies unless relative-position or measured
-fixed-destination staging was explicitly armed before Pick. Follow the selected
-route: relative-position transport preserves post-Pick Z; fixed-destination
-staging uses its own surface-above or fixture-exterior geometry. Place still
-owns final approach, alignment, contact, and release.
-
-### Canonical Local Place Instructions
-
-Use the short local instruction grammar present in skill training. Do not add
-`held`, visual attributes, recovery history, coordinates, approach geometry,
-or other scene descriptions that were absent from the demonstrated local
-instruction.
-
-- For placement into an open container, use `place <object> into <container>`.
-- For placement on a surface, use `place <object> on <surface>`.
-- For relative placement, preserve the relation, for example
-  `place <object> to the right of <reference>`.
-- For the LIBERO task `put the cream cheese in the bowl`, use exactly
-  `place the cream cheese into the bowl` with `skill: "place"`.
-
-Do not rewrite that instruction as `place the held pale cream-cheese box inside
-the deep black-patterned bowl`.
-
-Do not re-localize the held object after Pick and do not compute a
-`move_linear` correction as `destination_position - held_object_position`.
-If any held-object estimate is nevertheless considered, reject it when its
-center is more than **0.15 m** from the current end-effector position. Do not
-turn an implausible held-object estimate into robot motion.
-
-If an exceptional rule-based safety motion reports non-convergence, remember
-that all requested simulation steps have still executed. Re-read the robot
-state and verify whether the object remains held. Prefer handing off to Place;
-never derive another carried-object correction from a newly localized
-held-object offset.
+`robots.libero_mujoco.success` value is `true`, stop immediately. Otherwise
+verify the current phase before advancing. Exhausting a step budget is not
+semantic success.
+
+## Skill Routing
+
+Split a multi-phase task into atomic phases and call exactly one matching bank
+expert at a time:
+
+- grasp or lift a movable object: `skill: "pick"`;
+- transport, set down, or release at an ordinary open destination: `skill: "place"`;
+- push the plate to the front of the stove: `skill: "push"`;
+- put the black book into the back caddy compartment: `skill: "insert"`;
+- open the requested top or middle drawer: `skill: "open"`;
+- close the requested bottom drawer or microwave: `skill: "close"`;
+- turn on the stove: `skill: "turn"`.
+
+Never send the complete multi-phase mission to one adapter. Preserve the object
+identity and requested relation, but phrase only the current phase.
+
+Canonical routes include:
+
+- ordinary object task: `Pick -> verify lift -> Place`;
+- bowl or wine-bottle placement: `Pick -> verified attach destination stage -> Place`,
+  except `Open -> Pick -> direct Place` for the open-drawer bowl override;
+- two-object task: `Pick -> Place -> Pick -> Place`;
+- drawer access task: `Open -> Pick -> Place`;
+- place-and-close task: `Pick -> Place -> Close`;
+- explicit stove-control task: `Turn`; moka-pot placement task:
+  `Pick -> Place` per unfinished pot, with the bounded VLA-only recovery above;
+- caddy task: `Pick -> Insert`;
+- plate-push task: `Push`.
+
+Use Insert only for the trained black-book/back-compartment task. Use Place for
+the microwave, drawers, baskets, bowls, plates, stove, wine rack, cabinet top,
+and relative left/right placements. The word "in" alone does not imply Insert.
+
+## Exact Handoff Rules
+
+On the nominal path, after a phase completes, advance directly to the next
+phase without any robot motion in between:
+
+- after Pick, retain the grasp and call Insert immediately. For Place, call it
+  immediately for ordinary held objects unless relative-position staging was
+  armed. A held bowl or wine bottle must first complete the required measured
+  destination-staging milestone above, except that a bowl securely lifted in
+  the open-drawer bowl override transitions directly to Place;
+- at secure-lift verification, read the current calibrated EEF position and
+  cache it as `post_pick_recovery_position_m`. Record whether this pose, the
+  object, fingers, and wrist are visibly outside any destination entrance with
+  room to re-approach. This is a candidate outward-recovery anchor only; it
+  does not authorize nominal motion before Place or Insert;
+- after Place, leave the robot and gripper state unchanged before Close. Before
+  a later Pick of a different object, use the cross-skill Pick handoff above;
+- after Open or Turn, use the cross-skill Pick handoff above before calling the
+  next Pick;
+- after the first Place in a two-object task is positively verified complete,
+  mark that locked instance complete, clear its active-target lock, select a
+  distinct unfinished instance, evaluate the conditional source-staging
+  triggers, and then call Pick;
+- after Insert, Push, or a terminal Place/Open/Turn, stop when success is true.
+
+Verification may occur at a handoff, but verification must not actuate the
+robot. Only armed relative-position staging, required bowl/wine-bottle
+destination staging, or explicitly bounded verification-driven recovery may
+convert fresh geometry into post-Pick non-contact motion.
+
+## Atomic Instruction Grammar
+
+Use the short task text represented in training. Do not add coordinates,
+staging history, recovery history, speculative appearance, or later phases.
+
+- Pick: `pick up <object>`; retain a source relation when it distinguishes
+  same-class instances, such as `pick up the black bowl on the stove`.
+- Place: `place <object> in <container>`, `place <object> on <surface>`, or
+  `place <object> to the right/left of <reference>`.
+- Push: `push the plate to the front of the flat stove`.
+- Insert: `insert the black book into the back compartment of the desk caddy`.
+- Turn: `turn on the stove`.
+- Open: `open the top drawer of the wooden cabinet` or the corresponding middle
+  drawer instruction.
+- Close: `close the bottom drawer of the cabinet` or `close the microwave`.
+
+Do not rewrite `place` as `insert` for ordinary containers. Do not rewrite
+Push or Turn as Pick. Do not include `held` unless it is literally part of the
+trained task text.
+
+## Step Budgets
+
+The values below are maximum rollout budgets matched to the no-gap full-phase
+experts. Semantic monitoring should stop an expert as soon as its completion
+condition is verified.
+
+- Pick: for **every target object**, whether the attempt is direct or staged,
+  start with **60 steps** and verify immediately. A securely lifted target
+  transitions directly to Place or Insert. While fresh verification positively
+  shows meaningful correct-target approach, engagement, gripper closure, or
+  lift progress, continue in **25-30 step** chunks and verify after every
+  chunk, up to **180 cumulative Pick steps** for that attempt. The narrow
+  missing-comparison/current-local-engagement fallback above may authorize the
+  next chunk under the same cumulative limit. Stop the current attempt on
+  verified lift, `progress: none`, hazardous contact, or the 180-step limit.
+  Verified `progress: none` is not terminal for the Pick phase. If the target
+  is still not securely lifted, do not issue another Pick from that unchanged
+  pose: confirm the target remains supported and the gripper is empty and
+  disengaged, withdraw, complete a materially changed measured staging
+  recovery, and begin a new **60-step** attempt. Repeat bounded attempts until
+  lift, affirmative unrecoverable hazard, or the episode action/time budget.
+- Place: about **100 steps** for ordinary destinations; moka-pot and rack/stand
+  Place use their route-specific budgets above.
+- Insert: about **160 steps**.
+- Push: about **210 steps**.
+- Turn: about **120 steps**.
+- Open: for the open-drawer bowl route, start with **90 steps**, verify, and use
+  only progress-backed **20-30 step** continuations up to **160 cumulative
+  steps**. Other Open phases use about **160 steps**.
+- Close: about **150 steps**.
+
+If a non-Pick phase is visibly unfinished but still making coherent progress
+at the budget boundary, allow one short continuation of the same expert. Pick
+always uses the global **60 + progress-backed 25-30 step chunks, maximum 180**
+schedule above. Do not use a continuation after semantic completion, and do
+not fill time merely to match a training-segment length.
+
+## Completion and Recovery
+
+At each boundary, check the phase-specific completion condition and the global
+environment success flag. Advance only on positive evidence. Visual
+uncertainty is a reason to observe or verify, not a reason to arm a new robot
+motion. Guarded open-top extraction and fixture-entrance outward retreat are
+allowed only as continuation of recovery already armed by verified no progress
+under their explicit gates.
+
+For a failed or stalled phase:
+
+1. obtain fresh state and visual evidence;
+2. if the same semantic phase remains valid and motion is coherently
+   progressing, permit one bounded continuation with the same expert; for Pick,
+   use the next **25-30 step** chunk after the initial 60 steps, re-verify after
+   each chunk, and cap the attempt at **180 cumulative steps**. The narrow
+   missing-comparison/current-local-engagement fallback above may authorize a
+   next chunk only while its gates remain true and the cumulative limit has not
+   been reached. If lift remains false when progress stops or the budget is
+   exhausted, another Pick from the unchanged pose is prohibited until the
+   empty, disengaged gripper has withdrawn and a materially different measured
+   staging relocation has completed. Use the confirmed closed-empty reset above
+   when the empty gripper is closed. After that reset, begin a fresh bounded
+   Pick attempt; repeat as needed until lift, affirmative unrecoverable hazard,
+   or the episode action/time budget;
+3. if structured verification reports `not_achieved` with `progress: none`,
+   apply the skill-specific rule: Place must relocate before another Place
+   rollout, while Pick ends only the current attempt and enters the repeatable
+   reset-restage-fresh-attempt cycle above;
+4. if an object was visibly dropped and remains recoverable, preserve that
+   active physical identity, perform the confirmed empty-gripper reset when
+   needed, and use one freshly measured staging relocation before the new
+   atomic Pick because the target pose has changed;
+5. outside the armed relative-position route, required bowl/wine-bottle
+   nominal staging route, conditionally armed source staging, confirmed
+   closed-empty Pick reset, or verified no-progress recovery, do not perform
+   geometric staging, manual gripper actuation, or a sequence of rule-based
+   recovery motions;
+6. record unrecoverable or clearly out-of-distribution states rather than
+   hiding them with a controller outside the trained policy.
+
+This restriction is intentional: the evaluation should measure the new
+full-phase experts, not a hybrid controller that changes their starting state.
 
 ## Target Identity
 
-For an ambiguous target, combine:
+Bind every movable target using the full task description and its initial
+support or spatial relation. Preserve discriminating relations such as
+`on the stove`, `on the wooden cabinet`, `next to the cookie box`,
+`between the plate and the ramekin`, or `in the top drawer` in the Pick prompt.
+Do not silently switch to a nearer same-class object.
 
-`object class + visual signature + original task relation`
+For a task that requests multiple interchangeable objects of the same class,
+create a provisional `active_target_id` when acting on an unfinished physical
+instance. Bind it using the best available observation history, initial/source
+relation, appearance, and current support. Before secure capture, use this ID
+to keep staging and verification consistent; do not switch merely because
+another instance is easier or nearer.
 
-Lighting may alter any single color cue, so prefer a combination of shape,
-color, and label.
+If Pick positively succeeds on a different unfinished but task-interchangeable
+instance, rebind `active_target_id` to the physical instance actually held and
+continue to place it. Do not reject a valid grasp solely because it differs
+from the provisional ordering. This rebind is allowed only after opposing-
+finger capture and unsupported lift are positively verified, and only when the
+task gives all candidate instances the same destination relation. It is not
+authorized by approach, overlap, uncertain contact, or a failed Pick.
 
-### Object Appearance Hints
+After secure capture, keep the resulting lock through positive placement
+completion. A drop, release outside the goal, stalled Place, relocation, or
+temporary occlusion does not clear that confirmed lock. Recovery and repeated
+atomic instructions must continue to name and ground the same held-or-dropped
+physical instance.
 
-- **Salad dressing:** tall white bottle, dark-green cap, "Creamy Ranch
-  Dressing" label.
-- **Ketchup:** tall bright-orange squeeze bottle, light gray or white cap,
-  "Tomato Ketchup" label; not the shorter dark orange-brown BBQ bottle.
-- **BBQ sauce:** shorter dark orange-brown squeeze bottle, orange flip-top cap,
-  "BBQ Sauce" label.
-- **Tomato sauce:** short cylindrical metal can with a red-and-green tomato
-  label and a silver top; not a squeeze bottle.
-- **Butter:** very thin red-orange rectangular carton, usually lying flat, with
-  yellow "FARM FRESH", white "BUTTER", and a cow on a light-blue panel; not the
-  thicker brown-and-blue chocolate pudding box.
-- **Chocolate pudding:** thicker brown box of instant pudding mix with a
-  light-blue border and "CHOCOLATE PUDDING" text; not the thin red-orange butter
-  carton.
-- **Milk:** tall red carton with a folded triangular top, large white "Milk"
-  text, and a black-and-white cow on a light-blue panel with a green bottom edge;
-  not the yellow-orange juice carton with a large orange image.
-- **Cream cheese:** low white or pale-blue rectangular box with a dark
-  blue-purple oval label and white "Cream Cheese" text; not butter, chocolate
-  pudding, or milk.
-- **Porcelain mug:** all-white mug with a lightly dotted or textured body.
-- **White-yellow mug:** white mug with prominent yellow outer panels and a
-  yellow handle.
-- **Plate:** shallow round white or cream plate with two dark-red concentric
-  rings near the rim; no black spiral and no square metal base.
-- **Akita black bowl / bowl:** deep round bowl with a white interior densely
-  covered by black or charcoal radial motifs and a thin yellow rim; not the
-  red-ring plate or the flat black spiral burner.
-  For an empty-gripper pre-grasp, compute
-  `z = center_z + size_z / 2 + 0.08`, keeping approximately 0.08 m of clearance
-  above the measured rim/top, and use the measured bowl-center XY. Do not add a
-  fixed horizontal backoff or descend farther into the bowl with attach. Let
-  `skill: "pick"` choose the final lateral approach, rim, wrist adjustment,
-  contact, and closure. Use a lateral offset only when measured obstacle
-  geometry clearly requires it, with its direction derived from observed free
-  space rather than an arbitrary world axis. For the spatial cabinet-bowl scene
-  the resulting Z is commonly near 1.26–1.27 m, but do not hard-code it.
-- **Stove:** separate square gray-silver hot plate with a dark circular spiral
-  burner and a black control knob; distinguish it from the red-ring plate.
+Only after task verification positively confirms that the active instance now
+satisfies its destination relation may PLAN mark it complete, protect it from
+further manipulation, clear the lock, and select a distinct unfinished
+instance. In an interchangeable `both objects` task, words such as `first`,
+`second`, or `remaining` denote completion order. They permit the one
+post-capture rebind above, but never authorize reassigning a dropped confirmed
+instance. If identity becomes uncertain after capture, jointly relocalize the
+active instance and the other candidates using the cached history and
+exclusions; keep the lock pending rather than switching by default.
 
-### Identity Binding and Tracking
+This interchangeable-instance rule does not weaken identity-specific tasks.
+When the mission binds an object by color, initial support, left/right role, or
+a particular object-to-destination mapping, preserve that semantic identity
+and mapping throughout; it overrides completion-order interchangeability.
 
-First distinguish interchangeable targets from role-bound targets using the
-original mission, before assigning instance labels:
+For task-level left/right relations, use the configured LIBERO task frame:
+`task_right_world = [0, 1, 0]` and `task_left_world = [0, -1, 0]`. Preserve the
+verbal relation in the Place instruction. This convention identifies the goal
+direction; only the explicitly armed relative-position route may turn fresh
+reference/support geometry into one rule-based transport sequence.
 
-- If all members of the same target class must satisfy the same destination
-  relation and the mission assigns no instance-specific roles, their execution
-  order is interchangeable. For example, either unfinished moka pot may be
-  selected when both pots must go on the same stove. This does not permit
-  substituting a distractor, a different object class, or a different destination.
-- Track progress by distinct objects and completed relations: select one
-  unfinished target, verify its secure lift, place it, protect the completed
-  relation, then select a remaining unfinished target. Never count one object
-  twice. Initial front/rear labels may help navigation but are not additional
-  success requirements for interchangeable targets.
-- In verification requests, include the original mission and explicitly state
-  that these targets are interchangeable. Request current target-class
-  membership, secure unsupported lift or destination support/release, and
-  preservation of completed placements. Do not request proof of initial
-  front/rear provenance when the mission does not require it. If current
-  membership, grasp, or distinct-object count is uncertain, keep it uncertain.
-- Retain strict instance binding when the mission selects a particular source
-  relation or assigns different destinations to different objects. The rules
-  below apply to those named roles and to tracking completed placements;
-  they must not manufacture roles for interchangeable targets.
-
-- Bind an instance using its original task relation, such as "the Akita bowl
-  initially in the top drawer" or "the plate initially on the left".
-- Before the first robot action in a task containing multiple named movable
-  roles or multiple destinations that could be confused, bind every
-  object-to-destination relation in the Main Line. When two roles are visually
-  similar or distinguished by a shared spatial relation, request them together
-  in one `object_location` call, cache their world-frame coordinates, and
-  record the mapping in the plan. Do not establish coupled roles with separate
-  independent localization calls.
-- Bind visually identical bowls or plates by their initial relation and
-  cached location. Left and right refer permanently to initial scene roles,
-  not to whichever instance is currently left or right after manipulation.
-- Treat the cached role-to-coordinate mapping as episode state. Reuse the
-  cached destination coordinate when its fixed support has not moved; do not
-  ask a later independent localization call to reinterpret the original role.
-- Reject an identity update when two distinct roles resolve to the same
-  detected instance, when the two returned centers are implausibly close
-  (less than **0.08 m** for separate tabletop plates or bowls), or when a
-  proposed update swaps two cached roles without observed motion. Reissue one
-  joint localization request for all instances and explicitly exclude the
-  conflicting cached instance before any robot action.
-- After an object moves, track the same instance through observed motion, action
-  history, and its last known location.
-- Another same-class object near the original source does not invalidate an
-  identity already tracked through motion.
-- If continuity is lost, re-establish it from action history and location; do
-  not invent a visual difference.
-- Once one requested relation is verified and its Main Line entry is done,
-  protect that relation while completing the remaining entries. The completed
-  object may be observed for collision avoidance or verification, but must not
-  be re-localized as the active movable target, grasped, displaced, or
-  "corrected" unless a later relation in the original mission explicitly acts
-  on it or verification clearly shows that the relation regressed.
-- A failure on the current target never invalidates a completed binding. Retry
-  only the current unfinished object-to-destination relation; do not substitute
-  a nearby object, swap two role labels, or repeat an earlier successful
-  relation.
-
-### Identity Information for Subagents
-
-The `object_location` specialist does not inherit this profile. Make every
-request self-contained with the target's full appearance, original task
-relation, and exclusions; a name such as ketchup, butter, or bowl alone is not
-enough. Use the same identity in `task_verification` requests.
-
-Except on the VLA-only route, each VLA instruction describes only the current
-action phase while preserving the object name, attributes, and target relation
-from the original LIBERO task. Do not give VLA later phases in the same
-instruction.
+The `object_location` specialist does not inherit this profile. Make each
+request self-contained with the target's full identity, original relation, and
+relevant exclusions. Pass the same identity to `task_verification`.
 
 ## Tool Responsibilities
 
-- `object_location`: localize the current movable object, destination, or
-  clearance-critical fixture.
-- `attach`: perform measured empty-gripper coarse approach and explicit bounded
-  safety recovery outside the normal Pick-to-Place handoff.
-- `vla_execute`: perform grasping, learned Pick-to-Place transport, final
-  alignment and placement, and visually guided contact with articulated
-  structures.
-- `task_verification`: check task relations, grasp state, or uncertain structure
-  state, except where the active task route forbids it.
+- `vla_execute`: the only normal robot-control tool for these seven experts;
+  it receives one atomic instruction and one matching `skill`.
+- `object_location`: optional observation-only grounding of identities and
+  destinations. Its output may define one conditionally armed high source
+  staging pose before Pick, the armed relative-position source and destination stages,
+  the required bowl/wine-bottle destination stage, or one fresh skill-target
+  pose after verified no progress, but must not drive any other rule-based
+  motion.
+- `task_verification`: authoritative observation-only input for completion and
+  progress-driven PLAN transitions; `uncertain` never arms staging relocation.
+  It may arm only the single guarded vertical Pick contact-disambiguation probe
+  under its explicit gates, and it does not erase a recovery previously armed
+  by fresh verified no progress.
+- For moka-pot missions, the VLA-only override permits no robot-control tool
+  other than `vla_execute`; the remaining tool permissions below do not apply.
+- `attach`: permitted once for a conditionally armed high non-contact source
+  staging motion before Pick, for the armed relative-position route, for the required
+  segmented bowl/wine-bottle destination stage, and once for any skill after
+  all verified no-progress gates above are satisfied. It is otherwise
+  prohibited between learned phases and for recovery.
+- `move_to_pose` and `move_linear`: prohibited on the nominal path and between
+  learned phases except as position-only primitives for the explicit routes
+  above, including the single guarded vertical Pick contact-disambiguation
+  probe and the bounded open-top or fixture-entrance recovery.
+  `set_gripper` remains prohibited for every staging and retreat route except
+  for the single confirmed closed-empty Pick reset defined above.

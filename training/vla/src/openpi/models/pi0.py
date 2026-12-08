@@ -17,16 +17,6 @@ from openpi.shared import array_typing as at
 logger = logging.getLogger("openpi")
 
 
-def action_matching_loss(prediction, target, mask=None):
-    """Preserve legacy mean exactly unless channel supervision is supplied."""
-    error = jnp.square(prediction - target)
-    if mask is None:
-        return jnp.mean(error, axis=-1)
-    if mask.shape != error.shape:
-        raise ValueError(f"Action loss mask shape {mask.shape} != error shape {error.shape}")
-    return jnp.sum(jnp.where(mask, error, 0.0), axis=-1) / jnp.maximum(jnp.sum(mask, axis=-1), 1)
-
-
 def make_attn_mask(input_mask, mask_ar):
     """Adapted from big_vision.
 
@@ -240,7 +230,7 @@ class Pi0(_model.BaseModel):
         )
         v_t = self.action_out_proj(suffix_out[:, -self.action_horizon :])
 
-        return action_matching_loss(v_t, u_t, observation.action_loss_mask)
+        return jnp.mean(jnp.square(v_t - u_t), axis=-1)
 
     @override
     def sample_actions(
