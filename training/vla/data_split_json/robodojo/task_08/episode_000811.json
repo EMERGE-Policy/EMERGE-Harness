@@ -1,0 +1,113 @@
+{
+  "source_task": "Hold the pen holder with one hand, place all pens into it with the other hand, then put it back down.",
+  "total_frames": 680,
+  "fps": 25.0,
+  "frame_index_base": 0,
+  "interval_convention": "closed",
+  "segments": [
+    {
+      "segment_index": 0,
+      "skill": "pick",
+      "task": "Pick up the pen holder.",
+      "actor": "right",
+      "start_frame": 0,
+      "end_frame": 55
+    },
+    {
+      "segment_index": 1,
+      "skill": "hold",
+      "task": "Hold the pen holder with one hand.",
+      "actor": "right",
+      "start_frame": 58,
+      "end_frame": 585
+    },
+    {
+      "segment_index": 2,
+      "skill": "pick",
+      "task": "Pick up the pens.",
+      "actor": "left",
+      "start_frame": 88,
+      "end_frame": 133
+    },
+    {
+      "segment_index": 3,
+      "skill": "insert",
+      "task": "Insert all pens into the pen holder with the other hand.",
+      "actor": "left",
+      "start_frame": 134,
+      "end_frame": 198
+    },
+    {
+      "segment_index": 4,
+      "skill": "pick",
+      "task": "Pick up the pens.",
+      "actor": "left",
+      "start_frame": 199,
+      "end_frame": 250
+    },
+    {
+      "segment_index": 5,
+      "skill": "insert",
+      "task": "Insert all pens into the pen holder with the other hand.",
+      "actor": "left",
+      "start_frame": 251,
+      "end_frame": 338
+    },
+    {
+      "segment_index": 6,
+      "skill": "pick",
+      "task": "Pick up the pens.",
+      "actor": "left",
+      "start_frame": 339,
+      "end_frame": 380
+    },
+    {
+      "segment_index": 7,
+      "skill": "insert",
+      "task": "Insert all pens into the pen holder with the other hand.",
+      "actor": "left",
+      "start_frame": 381,
+      "end_frame": 475
+    },
+    {
+      "segment_index": 8,
+      "skill": "pick",
+      "task": "Pick up the pens.",
+      "actor": "left",
+      "start_frame": 476,
+      "end_frame": 518
+    },
+    {
+      "segment_index": 9,
+      "skill": "insert",
+      "task": "Insert all pens into the pen holder with the other hand.",
+      "actor": "left",
+      "start_frame": 519,
+      "end_frame": 583
+    },
+    {
+      "segment_index": 10,
+      "skill": "place",
+      "task": "Put the pen holder back down.",
+      "actor": "right",
+      "start_frame": 586,
+      "end_frame": 658
+    }
+  ],
+  "unlabelled_intervals": [
+    {
+      "start_frame": 56,
+      "end_frame": 57
+    },
+    {
+      "start_frame": 659,
+      "end_frame": 679
+    }
+  ],
+  "source_provenance": {
+    "dataset_repo_id": "RoboDojo-Benchmark/RoboDojo",
+    "dataset_revision": "91f76c28d93dd20c5fa46ce6a5a1d96a4f384acd",
+    "episode_index": 811,
+    "task_index": 8
+  }
+}

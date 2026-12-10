@@ -1,0 +1,65 @@
+{
+  "source_task": "Pick up the two T-shaped blocks, swap their positions, and place them back with the correct orientations.",
+  "total_frames": 273,
+  "fps": 25.0,
+  "frame_index_base": 0,
+  "interval_convention": "closed",
+  "segments": [
+    {
+      "segment_index": 0,
+      "skill": "pick",
+      "task": "Pick up the two T-shaped blocks",
+      "actor": "left",
+      "start_frame": 0,
+      "end_frame": 43
+    },
+    {
+      "segment_index": 1,
+      "skill": "pick",
+      "task": "Pick up the two T-shaped blocks",
+      "actor": "right",
+      "start_frame": 64,
+      "end_frame": 105
+    },
+    {
+      "segment_index": 2,
+      "skill": "place",
+      "task": "Place the two T-shaped blocks back with the correct orientations",
+      "actor": "left",
+      "start_frame": 126,
+      "end_frame": 163
+    },
+    {
+      "segment_index": 3,
+      "skill": "place",
+      "task": "Place the two T-shaped blocks back with the correct orientations",
+      "actor": "right",
+      "start_frame": 200,
+      "end_frame": 238
+    }
+  ],
+  "unlabelled_intervals": [
+    {
+      "start_frame": 44,
+      "end_frame": 63
+    },
+    {
+      "start_frame": 106,
+      "end_frame": 125
+    },
+    {
+      "start_frame": 164,
+      "end_frame": 199
+    },
+    {
+      "start_frame": 239,
+      "end_frame": 272
+    }
+  ],
+  "source_provenance": {
+    "dataset_repo_id": "RoboDojo-Benchmark/RoboDojo",
+    "dataset_revision": "91f76c28d93dd20c5fa46ce6a5a1d96a4f384acd",
+    "episode_index": 3260,
+    "task_index": 32
+  }
+}

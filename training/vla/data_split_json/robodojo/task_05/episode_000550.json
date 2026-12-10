@@ -1,0 +1,149 @@
+{
+  "source_task": "Arrange the letters to spell \"RoboDojo\" in a row.",
+  "total_frames": 659,
+  "fps": 25.0,
+  "frame_index_base": 0,
+  "interval_convention": "closed",
+  "segments": [
+    {
+      "segment_index": 0,
+      "skill": "pick",
+      "task": "Pick up the letters to spell RoboDojo.",
+      "actor": "left",
+      "start_frame": 0,
+      "end_frame": 8
+    },
+    {
+      "segment_index": 1,
+      "skill": "place",
+      "task": "Place the letters in a row to spell RoboDojo.",
+      "actor": "left",
+      "start_frame": 9,
+      "end_frame": 85
+    },
+    {
+      "segment_index": 2,
+      "skill": "pick",
+      "task": "Pick up the letters to spell RoboDojo.",
+      "actor": "left",
+      "start_frame": 86,
+      "end_frame": 90
+    },
+    {
+      "segment_index": 3,
+      "skill": "place",
+      "task": "Place the letters in a row to spell RoboDojo.",
+      "actor": "left",
+      "start_frame": 91,
+      "end_frame": 160
+    },
+    {
+      "segment_index": 4,
+      "skill": "pick",
+      "task": "Pick up the letters to spell RoboDojo.",
+      "actor": "left",
+      "start_frame": 161,
+      "end_frame": 165
+    },
+    {
+      "segment_index": 5,
+      "skill": "place",
+      "task": "Place the letters in a row to spell RoboDojo.",
+      "actor": "left",
+      "start_frame": 166,
+      "end_frame": 238
+    },
+    {
+      "segment_index": 6,
+      "skill": "pick",
+      "task": "Pick up the letters to spell RoboDojo.",
+      "actor": "left",
+      "start_frame": 239,
+      "end_frame": 243
+    },
+    {
+      "segment_index": 7,
+      "skill": "place",
+      "task": "Place the letters in a row to spell RoboDojo.",
+      "actor": "left",
+      "start_frame": 244,
+      "end_frame": 325
+    },
+    {
+      "segment_index": 8,
+      "skill": "pick",
+      "task": "Pick up the letters to spell RoboDojo.",
+      "actor": "right",
+      "start_frame": 316,
+      "end_frame": 328
+    },
+    {
+      "segment_index": 9,
+      "skill": "place",
+      "task": "Place the letters in a row to spell RoboDojo.",
+      "actor": "right",
+      "start_frame": 329,
+      "end_frame": 414
+    },
+    {
+      "segment_index": 10,
+      "skill": "pick",
+      "task": "Pick up the letters to spell RoboDojo.",
+      "actor": "right",
+      "start_frame": 415,
+      "end_frame": 420
+    },
+    {
+      "segment_index": 11,
+      "skill": "place",
+      "task": "Place the letters in a row to spell RoboDojo.",
+      "actor": "right",
+      "start_frame": 421,
+      "end_frame": 482
+    },
+    {
+      "segment_index": 12,
+      "skill": "pick",
+      "task": "Pick up the letters to spell RoboDojo.",
+      "actor": "right",
+      "start_frame": 483,
+      "end_frame": 489
+    },
+    {
+      "segment_index": 13,
+      "skill": "place",
+      "task": "Place the letters in a row to spell RoboDojo.",
+      "actor": "right",
+      "start_frame": 490,
+      "end_frame": 524
+    },
+    {
+      "segment_index": 14,
+      "skill": "pick",
+      "task": "Pick up the letters to spell RoboDojo.",
+      "actor": "right",
+      "start_frame": 525,
+      "end_frame": 531
+    },
+    {
+      "segment_index": 15,
+      "skill": "place",
+      "task": "Place the letters in a row to spell RoboDojo.",
+      "actor": "right",
+      "start_frame": 532,
+      "end_frame": 643
+    }
+  ],
+  "unlabelled_intervals": [
+    {
+      "start_frame": 644,
+      "end_frame": 658
+    }
+  ],
+  "source_provenance": {
+    "dataset_repo_id": "RoboDojo-Benchmark/RoboDojo",
+    "dataset_revision": "91f76c28d93dd20c5fa46ce6a5a1d96a4f384acd",
+    "episode_index": 550,
+    "task_index": 5
+  }
+}

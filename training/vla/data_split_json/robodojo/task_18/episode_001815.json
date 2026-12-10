@@ -1,0 +1,89 @@
+{
+  "source_task": "Place all the objects into the box with their front sides facing left.",
+  "total_frames": 828,
+  "fps": 25.0,
+  "frame_index_base": 0,
+  "interval_convention": "closed",
+  "segments": [
+    {
+      "segment_index": 0,
+      "skill": "pick",
+      "task": "Pick up all the objects",
+      "actor": "right",
+      "start_frame": 0,
+      "end_frame": 278
+    },
+    {
+      "segment_index": 1,
+      "skill": "place",
+      "task": "Place all the objects into the box with their front sides facing left",
+      "actor": "right",
+      "start_frame": 279,
+      "end_frame": 340
+    },
+    {
+      "segment_index": 2,
+      "skill": "pick",
+      "task": "Pick up all the objects",
+      "actor": "right",
+      "start_frame": 341,
+      "end_frame": 418
+    },
+    {
+      "segment_index": 3,
+      "skill": "place",
+      "task": "Place all the objects into the box with their front sides facing left",
+      "actor": "right",
+      "start_frame": 419,
+      "end_frame": 483
+    },
+    {
+      "segment_index": 4,
+      "skill": "pick",
+      "task": "Pick up all the objects",
+      "actor": "right",
+      "start_frame": 484,
+      "end_frame": 580
+    },
+    {
+      "segment_index": 5,
+      "skill": "place",
+      "task": "Place all the objects into the box with their front sides facing left",
+      "actor": "right",
+      "start_frame": 581,
+      "end_frame": 625
+    },
+    {
+      "segment_index": 6,
+      "skill": "pick",
+      "task": "Pick up all the objects",
+      "actor": "left",
+      "start_frame": 635,
+      "end_frame": 715
+    },
+    {
+      "segment_index": 7,
+      "skill": "place",
+      "task": "Place all the objects into the box with their front sides facing left",
+      "actor": "left",
+      "start_frame": 716,
+      "end_frame": 800
+    }
+  ],
+  "unlabelled_intervals": [
+    {
+      "start_frame": 626,
+      "end_frame": 634
+    },
+    {
+      "start_frame": 801,
+      "end_frame": 827
+    }
+  ],
+  "source_provenance": {
+    "dataset_repo_id": "RoboDojo-Benchmark/RoboDojo",
+    "dataset_revision": "91f76c28d93dd20c5fa46ce6a5a1d96a4f384acd",
+    "episode_index": 1815,
+    "task_index": 18
+  }
+}

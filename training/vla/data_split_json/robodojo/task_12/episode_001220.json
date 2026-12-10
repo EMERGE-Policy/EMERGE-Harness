@@ -1,0 +1,53 @@
+{
+  "source_task": "Pick up the key, hand it over to the other hand, insert it into the keyhole, then turn it.",
+  "total_frames": 177,
+  "fps": 25.0,
+  "frame_index_base": 0,
+  "interval_convention": "closed",
+  "segments": [
+    {
+      "segment_index": 0,
+      "skill": "pick",
+      "task": "Pick up the key",
+      "actor": "right",
+      "start_frame": 0,
+      "end_frame": 33
+    },
+    {
+      "segment_index": 1,
+      "skill": "handover",
+      "task": "Hand the key over to the other hand",
+      "actor": "both",
+      "start_frame": 34,
+      "end_frame": 118
+    },
+    {
+      "segment_index": 2,
+      "skill": "insert",
+      "task": "Insert the key into the keyhole",
+      "actor": "left",
+      "start_frame": 119,
+      "end_frame": 163
+    },
+    {
+      "segment_index": 3,
+      "skill": "turn",
+      "task": "Turn the key",
+      "actor": "left",
+      "start_frame": 164,
+      "end_frame": 175
+    }
+  ],
+  "unlabelled_intervals": [
+    {
+      "start_frame": 176,
+      "end_frame": 176
+    }
+  ],
+  "source_provenance": {
+    "dataset_repo_id": "RoboDojo-Benchmark/RoboDojo",
+    "dataset_revision": "91f76c28d93dd20c5fa46ce6a5a1d96a4f384acd",
+    "episode_index": 1220,
+    "task_index": 12
+  }
+}

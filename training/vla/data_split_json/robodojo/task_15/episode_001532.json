@@ -1,0 +1,81 @@
+{
+  "source_task": "Pick up two slices of bread, place them into the toaster, and press the lever down.",
+  "total_frames": 1093,
+  "fps": 25.0,
+  "frame_index_base": 0,
+  "interval_convention": "closed",
+  "segments": [
+    {
+      "segment_index": 0,
+      "skill": "pick",
+      "task": "Pick up the two slices of bread.",
+      "actor": "right",
+      "start_frame": 0,
+      "end_frame": 93
+    },
+    {
+      "segment_index": 1,
+      "skill": "handover",
+      "task": "Hand over the two slices of bread.",
+      "actor": "both",
+      "start_frame": 94,
+      "end_frame": 288
+    },
+    {
+      "segment_index": 2,
+      "skill": "insert",
+      "task": "Insert the two slices of bread into the toaster.",
+      "actor": "left",
+      "start_frame": 289,
+      "end_frame": 443
+    },
+    {
+      "segment_index": 3,
+      "skill": "pick",
+      "task": "Pick up the two slices of bread.",
+      "actor": "right",
+      "start_frame": 454,
+      "end_frame": 560
+    },
+    {
+      "segment_index": 4,
+      "skill": "handover",
+      "task": "Hand over the two slices of bread.",
+      "actor": "both",
+      "start_frame": 561,
+      "end_frame": 733
+    },
+    {
+      "segment_index": 5,
+      "skill": "insert",
+      "task": "Insert the two slices of bread into the toaster.",
+      "actor": "left",
+      "start_frame": 734,
+      "end_frame": 915
+    },
+    {
+      "segment_index": 6,
+      "skill": "press",
+      "task": "Press the lever down.",
+      "actor": "left",
+      "start_frame": 916,
+      "end_frame": 1055
+    }
+  ],
+  "unlabelled_intervals": [
+    {
+      "start_frame": 444,
+      "end_frame": 453
+    },
+    {
+      "start_frame": 1056,
+      "end_frame": 1092
+    }
+  ],
+  "source_provenance": {
+    "dataset_repo_id": "RoboDojo-Benchmark/RoboDojo",
+    "dataset_revision": "91f76c28d93dd20c5fa46ce6a5a1d96a4f384acd",
+    "episode_index": 1532,
+    "task_index": 15
+  }
+}

@@ -18,6 +18,8 @@ venv/
 /training/vla/data_split_json/*
 !/training/vla/data_split_json/libero_40tasks/
 !/training/vla/data_split_json/libero_40tasks/**
+!/training/vla/data_split_json/robodojo/
+!/training/vla/data_split_json/robodojo/**
 .Emerge/
 .codex/
 .agents/

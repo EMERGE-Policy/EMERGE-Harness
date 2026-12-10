@@ -1,0 +1,81 @@
+{
+  "source_task": "Wait for the opponent to discard a tile, then declare a kong with the matching tiles.",
+  "total_frames": 372,
+  "fps": 25.0,
+  "frame_index_base": 0,
+  "interval_convention": "closed",
+  "segments": [
+    {
+      "segment_index": 0,
+      "skill": "turn",
+      "task": "Turn the matching tiles to declare a kong",
+      "actor": "right",
+      "start_frame": 0,
+      "end_frame": 93
+    },
+    {
+      "segment_index": 1,
+      "skill": "turn",
+      "task": "Turn the matching tiles to declare a kong",
+      "actor": "right",
+      "start_frame": 131,
+      "end_frame": 138
+    },
+    {
+      "segment_index": 2,
+      "skill": "turn",
+      "task": "Turn the matching tiles to declare a kong",
+      "actor": "right",
+      "start_frame": 177,
+      "end_frame": 203
+    },
+    {
+      "segment_index": 3,
+      "skill": "pick",
+      "task": "Pick up a tile",
+      "actor": "left",
+      "start_frame": 205,
+      "end_frame": 243
+    },
+    {
+      "segment_index": 4,
+      "skill": "handover",
+      "task": "Hand over a tile",
+      "actor": "both",
+      "start_frame": 244,
+      "end_frame": 325
+    },
+    {
+      "segment_index": 5,
+      "skill": "place",
+      "task": "Place a tile",
+      "actor": "right",
+      "start_frame": 326,
+      "end_frame": 363
+    }
+  ],
+  "unlabelled_intervals": [
+    {
+      "start_frame": 94,
+      "end_frame": 130
+    },
+    {
+      "start_frame": 139,
+      "end_frame": 176
+    },
+    {
+      "start_frame": 204,
+      "end_frame": 204
+    },
+    {
+      "start_frame": 364,
+      "end_frame": 371
+    }
+  ],
+  "source_provenance": {
+    "dataset_repo_id": "RoboDojo-Benchmark/RoboDojo",
+    "dataset_revision": "91f76c28d93dd20c5fa46ce6a5a1d96a4f384acd",
+    "episode_index": 1403,
+    "task_index": 14
+  }
+}

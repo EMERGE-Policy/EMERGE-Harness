@@ -1,0 +1,93 @@
+{
+  "source_task": "Place the four eggs from the basket into the egg holder, then close the lid.",
+  "total_frames": 525,
+  "fps": 25.0,
+  "frame_index_base": 0,
+  "interval_convention": "closed",
+  "segments": [
+    {
+      "segment_index": 0,
+      "skill": "pick",
+      "task": "Pick up the four eggs from the basket.",
+      "actor": "right",
+      "start_frame": 0,
+      "end_frame": 26
+    },
+    {
+      "segment_index": 1,
+      "skill": "place",
+      "task": "Place the four eggs from the basket into the egg holder.",
+      "actor": "right",
+      "start_frame": 27,
+      "end_frame": 93
+    },
+    {
+      "segment_index": 2,
+      "skill": "pick",
+      "task": "Pick up the four eggs from the basket.",
+      "actor": "right",
+      "start_frame": 94,
+      "end_frame": 134
+    },
+    {
+      "segment_index": 3,
+      "skill": "place",
+      "task": "Place the four eggs from the basket into the egg holder.",
+      "actor": "right",
+      "start_frame": 135,
+      "end_frame": 193
+    },
+    {
+      "segment_index": 4,
+      "skill": "pick",
+      "task": "Pick up the four eggs from the basket.",
+      "actor": "right",
+      "start_frame": 194,
+      "end_frame": 278
+    },
+    {
+      "segment_index": 5,
+      "skill": "place",
+      "task": "Place the four eggs from the basket into the egg holder.",
+      "actor": "right",
+      "start_frame": 279,
+      "end_frame": 329
+    },
+    {
+      "segment_index": 6,
+      "skill": "pick",
+      "task": "Pick up the four eggs from the basket.",
+      "actor": "right",
+      "start_frame": 330,
+      "end_frame": 400
+    },
+    {
+      "segment_index": 7,
+      "skill": "place",
+      "task": "Place the four eggs from the basket into the egg holder.",
+      "actor": "right",
+      "start_frame": 401,
+      "end_frame": 465
+    },
+    {
+      "segment_index": 8,
+      "skill": "close",
+      "task": "Close the lid.",
+      "actor": "right",
+      "start_frame": 466,
+      "end_frame": 505
+    }
+  ],
+  "unlabelled_intervals": [
+    {
+      "start_frame": 506,
+      "end_frame": 524
+    }
+  ],
+  "source_provenance": {
+    "dataset_repo_id": "RoboDojo-Benchmark/RoboDojo",
+    "dataset_revision": "91f76c28d93dd20c5fa46ce6a5a1d96a4f384acd",
+    "episode_index": 769,
+    "task_index": 7
+  }
+}

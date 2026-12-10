@@ -1,0 +1,125 @@
+{
+  "source_task": "Cover the blocks from left to right, remember their colors, then uncover them in the order: red, green, and blue.",
+  "total_frames": 549,
+  "fps": 25.0,
+  "frame_index_base": 0,
+  "interval_convention": "closed",
+  "segments": [
+    {
+      "segment_index": 0,
+      "skill": "pick",
+      "task": "Pick up the cover for the blocks.",
+      "actor": "left",
+      "start_frame": 0,
+      "end_frame": 40
+    },
+    {
+      "segment_index": 1,
+      "skill": "place",
+      "task": "Place the cover over the blocks.",
+      "actor": "left",
+      "start_frame": 41,
+      "end_frame": 65
+    },
+    {
+      "segment_index": 2,
+      "skill": "pick",
+      "task": "Pick up the cover for the blocks.",
+      "actor": "left",
+      "start_frame": 66,
+      "end_frame": 115
+    },
+    {
+      "segment_index": 3,
+      "skill": "place",
+      "task": "Place the cover over the blocks.",
+      "actor": "left",
+      "start_frame": 116,
+      "end_frame": 143
+    },
+    {
+      "segment_index": 4,
+      "skill": "pick",
+      "task": "Pick up the cover for the blocks.",
+      "actor": "right",
+      "start_frame": 162,
+      "end_frame": 208
+    },
+    {
+      "segment_index": 5,
+      "skill": "place",
+      "task": "Place the cover over the blocks.",
+      "actor": "right",
+      "start_frame": 209,
+      "end_frame": 233
+    },
+    {
+      "segment_index": 6,
+      "skill": "pick",
+      "task": "Pick up the cover from the blocks in the order: red, green, and blue.",
+      "actor": "right",
+      "start_frame": 234,
+      "end_frame": 313
+    },
+    {
+      "segment_index": 7,
+      "skill": "place",
+      "task": "Place the cover.",
+      "actor": "right",
+      "start_frame": 314,
+      "end_frame": 340
+    },
+    {
+      "segment_index": 8,
+      "skill": "pick",
+      "task": "Pick up the cover from the blocks.",
+      "actor": "right",
+      "start_frame": 341,
+      "end_frame": 400
+    },
+    {
+      "segment_index": 9,
+      "skill": "place",
+      "task": "Place the cover.",
+      "actor": "right",
+      "start_frame": 401,
+      "end_frame": 433
+    },
+    {
+      "segment_index": 10,
+      "skill": "pick",
+      "task": "Pick up the cover from the blocks.",
+      "actor": "left",
+      "start_frame": 445,
+      "end_frame": 488
+    },
+    {
+      "segment_index": 11,
+      "skill": "place",
+      "task": "Place the cover.",
+      "actor": "left",
+      "start_frame": 489,
+      "end_frame": 515
+    }
+  ],
+  "unlabelled_intervals": [
+    {
+      "start_frame": 144,
+      "end_frame": 161
+    },
+    {
+      "start_frame": 434,
+      "end_frame": 444
+    },
+    {
+      "start_frame": 516,
+      "end_frame": 548
+    }
+  ],
+  "source_provenance": {
+    "dataset_repo_id": "RoboDojo-Benchmark/RoboDojo",
+    "dataset_revision": "91f76c28d93dd20c5fa46ce6a5a1d96a4f384acd",
+    "episode_index": 307,
+    "task_index": 3
+  }
+}

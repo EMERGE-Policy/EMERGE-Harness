@@ -1,0 +1,41 @@
+{
+  "schema_version": "Emerge.robodojo_skill_annotations.v1",
+  "dataset_repo_id": "RoboDojo-Benchmark/RoboDojo",
+  "dataset_revision": "91f76c28d93dd20c5fa46ce6a5a1d96a4f384acd",
+  "episode_count": 3500,
+  "task_count": 35,
+  "fps": 25.0,
+  "frame_index_base": 0,
+  "interval_convention": "closed",
+  "camera_views": [
+    "cam_high",
+    "cam_left_wrist",
+    "cam_right_wrist"
+  ],
+  "temporal_contract": "observation_t_action_t_observation_t_plus_1",
+  "skills": [
+    "close",
+    "fold",
+    "handover",
+    "hang",
+    "hold",
+    "insert",
+    "pick",
+    "place",
+    "plug",
+    "pour",
+    "press",
+    "push",
+    "stack",
+    "strike",
+    "sweep",
+    "throw",
+    "tighten",
+    "turn"
+  ],
+  "actors": [
+    "both",
+    "left",
+    "right"
+  ]
+}

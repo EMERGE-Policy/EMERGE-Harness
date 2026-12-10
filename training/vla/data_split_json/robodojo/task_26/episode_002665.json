@@ -1,0 +1,37 @@
+{
+  "source_task": "Push the T-shaped block to align it precisely with the gray T-shaped pad.",
+  "total_frames": 333,
+  "fps": 25.0,
+  "frame_index_base": 0,
+  "interval_convention": "closed",
+  "segments": [
+    {
+      "segment_index": 0,
+      "skill": "push",
+      "task": "Push the T-shaped block to align the T-shaped block precisely with the gray T-shaped pad.",
+      "actor": "left",
+      "start_frame": 0,
+      "end_frame": 178
+    },
+    {
+      "segment_index": 1,
+      "skill": "push",
+      "task": "Push the T-shaped block to align the T-shaped block precisely with the gray T-shaped pad.",
+      "actor": "right",
+      "start_frame": 178,
+      "end_frame": 315
+    }
+  ],
+  "unlabelled_intervals": [
+    {
+      "start_frame": 316,
+      "end_frame": 332
+    }
+  ],
+  "source_provenance": {
+    "dataset_repo_id": "RoboDojo-Benchmark/RoboDojo",
+    "dataset_revision": "91f76c28d93dd20c5fa46ce6a5a1d96a4f384acd",
+    "episode_index": 2665,
+    "task_index": 26
+  }
+}

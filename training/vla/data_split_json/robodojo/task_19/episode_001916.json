@@ -1,0 +1,57 @@
+{
+  "source_task": "Pick up the mallet and strike all xylophone keys from left to right.",
+  "total_frames": 310,
+  "fps": 25.0,
+  "frame_index_base": 0,
+  "interval_convention": "closed",
+  "segments": [
+    {
+      "segment_index": 0,
+      "skill": "pick",
+      "task": "Pick up the mallet.",
+      "actor": "left",
+      "start_frame": 0,
+      "end_frame": 38
+    },
+    {
+      "segment_index": 1,
+      "skill": "strike",
+      "task": "Strike all xylophone keys from left to right with the mallet.",
+      "actor": "left",
+      "start_frame": 39,
+      "end_frame": 120
+    },
+    {
+      "segment_index": 2,
+      "skill": "handover",
+      "task": "Hand over the mallet.",
+      "actor": "both",
+      "start_frame": 162,
+      "end_frame": 210
+    },
+    {
+      "segment_index": 3,
+      "skill": "strike",
+      "task": "Strike all xylophone keys from left to right with the mallet.",
+      "actor": "right",
+      "start_frame": 211,
+      "end_frame": 300
+    }
+  ],
+  "unlabelled_intervals": [
+    {
+      "start_frame": 121,
+      "end_frame": 161
+    },
+    {
+      "start_frame": 301,
+      "end_frame": 309
+    }
+  ],
+  "source_provenance": {
+    "dataset_repo_id": "RoboDojo-Benchmark/RoboDojo",
+    "dataset_revision": "91f76c28d93dd20c5fa46ce6a5a1d96a4f384acd",
+    "episode_index": 1916,
+    "task_index": 19
+  }
+}

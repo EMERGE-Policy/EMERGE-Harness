@@ -1,0 +1,57 @@
+{
+  "source_task": "Plug the charger into the power strip.",
+  "total_frames": 274,
+  "fps": 25.0,
+  "frame_index_base": 0,
+  "interval_convention": "closed",
+  "segments": [
+    {
+      "segment_index": 0,
+      "skill": "pick",
+      "task": "Pick up the charger.",
+      "actor": "left",
+      "start_frame": 0,
+      "end_frame": 43
+    },
+    {
+      "segment_index": 1,
+      "skill": "handover",
+      "task": "Hand over the charger.",
+      "actor": "both",
+      "start_frame": 44,
+      "end_frame": 130
+    },
+    {
+      "segment_index": 2,
+      "skill": "handover",
+      "task": "Hand over the charger.",
+      "actor": "both",
+      "start_frame": 159,
+      "end_frame": 208
+    },
+    {
+      "segment_index": 3,
+      "skill": "plug",
+      "task": "Plug the charger into the power strip.",
+      "actor": "left",
+      "start_frame": 209,
+      "end_frame": 248
+    }
+  ],
+  "unlabelled_intervals": [
+    {
+      "start_frame": 131,
+      "end_frame": 158
+    },
+    {
+      "start_frame": 249,
+      "end_frame": 273
+    }
+  ],
+  "source_provenance": {
+    "dataset_repo_id": "RoboDojo-Benchmark/RoboDojo",
+    "dataset_revision": "91f76c28d93dd20c5fa46ce6a5a1d96a4f384acd",
+    "episode_index": 2260,
+    "task_index": 22
+  }
+}

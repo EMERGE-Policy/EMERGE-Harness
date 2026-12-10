@@ -1,0 +1,109 @@
+{
+  "source_task": "Pick up the bottles and throw them into the dustbin, using handover when needed.",
+  "total_frames": 438,
+  "fps": 25.0,
+  "frame_index_base": 0,
+  "interval_convention": "closed",
+  "segments": [
+    {
+      "segment_index": 0,
+      "skill": "pick",
+      "task": "Pick up the bottles.",
+      "actor": "left",
+      "start_frame": 0,
+      "end_frame": 33
+    },
+    {
+      "segment_index": 1,
+      "skill": "throw",
+      "task": "Throw the bottles into the dustbin.",
+      "actor": "left",
+      "start_frame": 34,
+      "end_frame": 58
+    },
+    {
+      "segment_index": 2,
+      "skill": "pick",
+      "task": "Pick up the bottles.",
+      "actor": "left",
+      "start_frame": 59,
+      "end_frame": 100
+    },
+    {
+      "segment_index": 3,
+      "skill": "throw",
+      "task": "Throw the bottles into the dustbin.",
+      "actor": "left",
+      "start_frame": 101,
+      "end_frame": 135
+    },
+    {
+      "segment_index": 4,
+      "skill": "pick",
+      "task": "Pick up the bottles.",
+      "actor": "right",
+      "start_frame": 145,
+      "end_frame": 170
+    },
+    {
+      "segment_index": 5,
+      "skill": "handover",
+      "task": "Hand over the bottles.",
+      "actor": "both",
+      "start_frame": 171,
+      "end_frame": 250
+    },
+    {
+      "segment_index": 6,
+      "skill": "throw",
+      "task": "Throw the bottles into the dustbin.",
+      "actor": "left",
+      "start_frame": 251,
+      "end_frame": 280
+    },
+    {
+      "segment_index": 7,
+      "skill": "pick",
+      "task": "Pick up the bottles.",
+      "actor": "right",
+      "start_frame": 289,
+      "end_frame": 323
+    },
+    {
+      "segment_index": 8,
+      "skill": "handover",
+      "task": "Hand over the bottles.",
+      "actor": "both",
+      "start_frame": 324,
+      "end_frame": 393
+    },
+    {
+      "segment_index": 9,
+      "skill": "throw",
+      "task": "Throw the bottles into the dustbin.",
+      "actor": "left",
+      "start_frame": 394,
+      "end_frame": 415
+    }
+  ],
+  "unlabelled_intervals": [
+    {
+      "start_frame": 136,
+      "end_frame": 144
+    },
+    {
+      "start_frame": 281,
+      "end_frame": 288
+    },
+    {
+      "start_frame": 416,
+      "end_frame": 437
+    }
+  ],
+  "source_provenance": {
+    "dataset_repo_id": "RoboDojo-Benchmark/RoboDojo",
+    "dataset_revision": "91f76c28d93dd20c5fa46ce6a5a1d96a4f384acd",
+    "episode_index": 2765,
+    "task_index": 27
+  }
+}

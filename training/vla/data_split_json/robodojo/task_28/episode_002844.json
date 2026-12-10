@@ -1,0 +1,105 @@
+{
+  "source_task": "Arrange the five nesting dolls in a row from left to right, from smallest to largest.",
+  "total_frames": 451,
+  "fps": 25.0,
+  "frame_index_base": 0,
+  "interval_convention": "closed",
+  "segments": [
+    {
+      "segment_index": 0,
+      "skill": "pick",
+      "task": "Pick up the five nesting dolls.",
+      "actor": "left",
+      "start_frame": 0,
+      "end_frame": 38
+    },
+    {
+      "segment_index": 1,
+      "skill": "place",
+      "task": "Place the five nesting dolls in a row from left to right, from smallest to largest.",
+      "actor": "left",
+      "start_frame": 39,
+      "end_frame": 70
+    },
+    {
+      "segment_index": 2,
+      "skill": "pick",
+      "task": "Pick up the five nesting dolls.",
+      "actor": "left",
+      "start_frame": 71,
+      "end_frame": 120
+    },
+    {
+      "segment_index": 3,
+      "skill": "place",
+      "task": "Place the five nesting dolls in a row from left to right, from smallest to largest.",
+      "actor": "left",
+      "start_frame": 121,
+      "end_frame": 155
+    },
+    {
+      "segment_index": 4,
+      "skill": "pick",
+      "task": "Pick up the five nesting dolls.",
+      "actor": "right",
+      "start_frame": 168,
+      "end_frame": 208
+    },
+    {
+      "segment_index": 5,
+      "skill": "place",
+      "task": "Place the five nesting dolls in a row from left to right, from smallest to largest.",
+      "actor": "right",
+      "start_frame": 209,
+      "end_frame": 245
+    },
+    {
+      "segment_index": 6,
+      "skill": "pick",
+      "task": "Pick up the five nesting dolls.",
+      "actor": "right",
+      "start_frame": 246,
+      "end_frame": 298
+    },
+    {
+      "segment_index": 7,
+      "skill": "place",
+      "task": "Place the five nesting dolls in a row from left to right, from smallest to largest.",
+      "actor": "right",
+      "start_frame": 299,
+      "end_frame": 330
+    },
+    {
+      "segment_index": 8,
+      "skill": "pick",
+      "task": "Pick up the five nesting dolls.",
+      "actor": "right",
+      "start_frame": 331,
+      "end_frame": 383
+    },
+    {
+      "segment_index": 9,
+      "skill": "place",
+      "task": "Place the five nesting dolls in a row from left to right, from smallest to largest.",
+      "actor": "right",
+      "start_frame": 384,
+      "end_frame": 420
+    }
+  ],
+  "unlabelled_intervals": [
+    {
+      "start_frame": 156,
+      "end_frame": 167
+    },
+    {
+      "start_frame": 421,
+      "end_frame": 450
+    }
+  ],
+  "source_provenance": {
+    "dataset_repo_id": "RoboDojo-Benchmark/RoboDojo",
+    "dataset_revision": "91f76c28d93dd20c5fa46ce6a5a1d96a4f384acd",
+    "episode_index": 2844,
+    "task_index": 28
+  }
+}

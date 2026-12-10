@@ -1,0 +1,45 @@
+{
+  "source_task": "Pour all the balls from the cup into the vase.",
+  "total_frames": 286,
+  "fps": 25.0,
+  "frame_index_base": 0,
+  "interval_convention": "closed",
+  "segments": [
+    {
+      "segment_index": 0,
+      "skill": "pick",
+      "task": "Pick up the cup.",
+      "actor": "right",
+      "start_frame": 0,
+      "end_frame": 38
+    },
+    {
+      "segment_index": 1,
+      "skill": "pour",
+      "task": "Pour all the balls from the cup into the vase.",
+      "actor": "right",
+      "start_frame": 39,
+      "end_frame": 150
+    },
+    {
+      "segment_index": 2,
+      "skill": "place",
+      "task": "Place the cup.",
+      "actor": "right",
+      "start_frame": 151,
+      "end_frame": 253
+    }
+  ],
+  "unlabelled_intervals": [
+    {
+      "start_frame": 254,
+      "end_frame": 285
+    }
+  ],
+  "source_provenance": {
+    "dataset_repo_id": "RoboDojo-Benchmark/RoboDojo",
+    "dataset_revision": "91f76c28d93dd20c5fa46ce6a5a1d96a4f384acd",
+    "episode_index": 2352,
+    "task_index": 23
+  }
+}

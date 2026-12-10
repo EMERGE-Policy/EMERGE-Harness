@@ -1,0 +1,85 @@
+{
+  "source_task": "Place the mouse on the mouse pad, push the keyboard into the frame, put the figurine on the stand, place the alarm clock on the drawer, then open the drawer and put all remaining miscellaneous items inside.",
+  "total_frames": 815,
+  "fps": 25.0,
+  "frame_index_base": 0,
+  "interval_convention": "closed",
+  "segments": [
+    {
+      "segment_index": 0,
+      "skill": "pick",
+      "task": "Pick up the alarm clock",
+      "actor": "left",
+      "start_frame": 0,
+      "end_frame": 78
+    },
+    {
+      "segment_index": 1,
+      "skill": "place",
+      "task": "Place the alarm clock on the drawer",
+      "actor": "left",
+      "start_frame": 79,
+      "end_frame": 143
+    },
+    {
+      "segment_index": 2,
+      "skill": "pick",
+      "task": "Pick up the figurine",
+      "actor": "left",
+      "start_frame": 144,
+      "end_frame": 275
+    },
+    {
+      "segment_index": 3,
+      "skill": "place",
+      "task": "Place the figurine on the stand",
+      "actor": "left",
+      "start_frame": 276,
+      "end_frame": 408
+    },
+    {
+      "segment_index": 4,
+      "skill": "pick",
+      "task": "Pick up the mouse",
+      "actor": "right",
+      "start_frame": 415,
+      "end_frame": 450
+    },
+    {
+      "segment_index": 5,
+      "skill": "place",
+      "task": "Place the mouse on the mouse pad",
+      "actor": "right",
+      "start_frame": 451,
+      "end_frame": 498
+    },
+    {
+      "segment_index": 6,
+      "skill": "push",
+      "task": "Push the keyboard into the frame",
+      "actor": "both",
+      "start_frame": 556,
+      "end_frame": 800
+    }
+  ],
+  "unlabelled_intervals": [
+    {
+      "start_frame": 409,
+      "end_frame": 414
+    },
+    {
+      "start_frame": 499,
+      "end_frame": 555
+    },
+    {
+      "start_frame": 801,
+      "end_frame": 814
+    }
+  ],
+  "source_provenance": {
+    "dataset_repo_id": "RoboDojo-Benchmark/RoboDojo",
+    "dataset_revision": "91f76c28d93dd20c5fa46ce6a5a1d96a4f384acd",
+    "episode_index": 1704,
+    "task_index": 17
+  }
+}

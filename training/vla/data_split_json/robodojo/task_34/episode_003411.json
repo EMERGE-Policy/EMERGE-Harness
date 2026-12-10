@@ -1,0 +1,75 @@
+{
+  "source_task": "Pick up the broom, hand it over to the right hand, then use the dustpan to sweep the blocks.",
+  "total_frames": 776,
+  "fps": 25.0,
+  "frame_index_base": 0,
+  "interval_convention": "closed",
+  "segments": [
+    {
+      "segment_index": 0,
+      "skill": "pick",
+      "task": "Pick up the broom",
+      "actor": "left",
+      "start_frame": 0,
+      "end_frame": 48
+    },
+    {
+      "segment_index": 1,
+      "skill": "handover",
+      "task": "Hand the broom over to the right hand",
+      "actor": "both",
+      "start_frame": 49,
+      "end_frame": 143
+    },
+    {
+      "segment_index": 2,
+      "skill": "pick",
+      "task": "Pick up the dustpan",
+      "actor": "left",
+      "start_frame": 159,
+      "end_frame": 220
+    },
+    {
+      "segment_index": 3,
+      "skill": "hold",
+      "task": "Hold the dustpan",
+      "actor": "left",
+      "start_frame": 278,
+      "end_frame": 760,
+      "coordinated_with": [
+        4
+      ]
+    },
+    {
+      "segment_index": 4,
+      "skill": "sweep",
+      "task": "Sweep the blocks with the broom and dustpan",
+      "actor": "right",
+      "start_frame": 342,
+      "end_frame": 745,
+      "coordinated_with": [
+        3
+      ]
+    }
+  ],
+  "unlabelled_intervals": [
+    {
+      "start_frame": 144,
+      "end_frame": 158
+    },
+    {
+      "start_frame": 221,
+      "end_frame": 277
+    },
+    {
+      "start_frame": 761,
+      "end_frame": 775
+    }
+  ],
+  "source_provenance": {
+    "dataset_repo_id": "RoboDojo-Benchmark/RoboDojo",
+    "dataset_revision": "91f76c28d93dd20c5fa46ce6a5a1d96a4f384acd",
+    "episode_index": 3411,
+    "task_index": 34
+  }
+}

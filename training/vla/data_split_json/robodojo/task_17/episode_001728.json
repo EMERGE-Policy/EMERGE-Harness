@@ -1,0 +1,93 @@
+{
+  "source_task": "Place the mouse on the mouse pad, push the keyboard into the frame, put the figurine on the stand, place the alarm clock on the drawer, then open the drawer and put all remaining miscellaneous items inside.",
+  "total_frames": 571,
+  "fps": 25.0,
+  "frame_index_base": 0,
+  "interval_convention": "closed",
+  "segments": [
+    {
+      "segment_index": 0,
+      "skill": "pick",
+      "task": "Pick up the figurine",
+      "actor": "left",
+      "start_frame": 0,
+      "end_frame": 40
+    },
+    {
+      "segment_index": 1,
+      "skill": "place",
+      "task": "Place the figurine on the stand",
+      "actor": "left",
+      "start_frame": 41,
+      "end_frame": 130
+    },
+    {
+      "segment_index": 2,
+      "skill": "pick",
+      "task": "Pick up the alarm clock",
+      "actor": "left",
+      "start_frame": 131,
+      "end_frame": 188
+    },
+    {
+      "segment_index": 3,
+      "skill": "place",
+      "task": "Place the alarm clock on the drawer",
+      "actor": "left",
+      "start_frame": 189,
+      "end_frame": 250
+    },
+    {
+      "segment_index": 4,
+      "skill": "pick",
+      "task": "Pick up the mouse",
+      "actor": "right",
+      "start_frame": 256,
+      "end_frame": 318
+    },
+    {
+      "segment_index": 5,
+      "skill": "place",
+      "task": "Place the mouse on the mouse pad",
+      "actor": "right",
+      "start_frame": 319,
+      "end_frame": 340
+    },
+    {
+      "segment_index": 6,
+      "skill": "push",
+      "task": "Push the keyboard into the frame",
+      "actor": "both",
+      "start_frame": 386,
+      "end_frame": 510
+    },
+    {
+      "segment_index": 7,
+      "skill": "push",
+      "task": "Push the keyboard into the frame",
+      "actor": "left",
+      "start_frame": 511,
+      "end_frame": 550
+    }
+  ],
+  "unlabelled_intervals": [
+    {
+      "start_frame": 251,
+      "end_frame": 255
+    },
+    {
+      "start_frame": 341,
+      "end_frame": 385
+    },
+    {
+      "start_frame": 551,
+      "end_frame": 570
+    }
+  ],
+  "source_provenance": {
+    "dataset_repo_id": "RoboDojo-Benchmark/RoboDojo",
+    "dataset_revision": "91f76c28d93dd20c5fa46ce6a5a1d96a4f384acd",
+    "episode_index": 1728,
+    "task_index": 17
+  }
+}

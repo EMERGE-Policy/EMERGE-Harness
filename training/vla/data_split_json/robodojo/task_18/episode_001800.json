@@ -1,0 +1,145 @@
+{
+  "source_task": "Place all the objects into the box with their front sides facing left.",
+  "total_frames": 1156,
+  "fps": 25.0,
+  "frame_index_base": 0,
+  "interval_convention": "closed",
+  "segments": [
+    {
+      "segment_index": 0,
+      "skill": "pick",
+      "task": "Pick up the objects.",
+      "actor": "right",
+      "start_frame": 0,
+      "end_frame": 68
+    },
+    {
+      "segment_index": 1,
+      "skill": "place",
+      "task": "Place the objects.",
+      "actor": "right",
+      "start_frame": 69,
+      "end_frame": 120
+    },
+    {
+      "segment_index": 2,
+      "skill": "pick",
+      "task": "Pick up the objects.",
+      "actor": "right",
+      "start_frame": 121,
+      "end_frame": 175
+    },
+    {
+      "segment_index": 3,
+      "skill": "place",
+      "task": "Place the objects.",
+      "actor": "right",
+      "start_frame": 176,
+      "end_frame": 235
+    },
+    {
+      "segment_index": 4,
+      "skill": "pick",
+      "task": "Pick up the box.",
+      "actor": "left",
+      "start_frame": 238,
+      "end_frame": 290
+    },
+    {
+      "segment_index": 5,
+      "skill": "place",
+      "task": "Place the box.",
+      "actor": "left",
+      "start_frame": 291,
+      "end_frame": 350
+    },
+    {
+      "segment_index": 6,
+      "skill": "pick",
+      "task": "Pick up the objects.",
+      "actor": "right",
+      "start_frame": 385,
+      "end_frame": 453
+    },
+    {
+      "segment_index": 7,
+      "skill": "place",
+      "task": "Place all the objects into the box with their front sides facing left.",
+      "actor": "right",
+      "start_frame": 454,
+      "end_frame": 538
+    },
+    {
+      "segment_index": 8,
+      "skill": "pick",
+      "task": "Pick up the objects.",
+      "actor": "right",
+      "start_frame": 539,
+      "end_frame": 633
+    },
+    {
+      "segment_index": 9,
+      "skill": "place",
+      "task": "Place all the objects into the box with their front sides facing left.",
+      "actor": "right",
+      "start_frame": 634,
+      "end_frame": 780
+    },
+    {
+      "segment_index": 10,
+      "skill": "pick",
+      "task": "Pick up the objects.",
+      "actor": "left",
+      "start_frame": 802,
+      "end_frame": 860
+    },
+    {
+      "segment_index": 11,
+      "skill": "place",
+      "task": "Place all the objects into the box with their front sides facing left.",
+      "actor": "left",
+      "start_frame": 861,
+      "end_frame": 945
+    },
+    {
+      "segment_index": 12,
+      "skill": "pick",
+      "task": "Pick up the objects.",
+      "actor": "left",
+      "start_frame": 946,
+      "end_frame": 1033
+    },
+    {
+      "segment_index": 13,
+      "skill": "place",
+      "task": "Place all the objects into the box with their front sides facing left.",
+      "actor": "left",
+      "start_frame": 1034,
+      "end_frame": 1113
+    }
+  ],
+  "unlabelled_intervals": [
+    {
+      "start_frame": 236,
+      "end_frame": 237
+    },
+    {
+      "start_frame": 351,
+      "end_frame": 384
+    },
+    {
+      "start_frame": 781,
+      "end_frame": 801
+    },
+    {
+      "start_frame": 1114,
+      "end_frame": 1155
+    }
+  ],
+  "source_provenance": {
+    "dataset_repo_id": "RoboDojo-Benchmark/RoboDojo",
+    "dataset_revision": "91f76c28d93dd20c5fa46ce6a5a1d96a4f384acd",
+    "episode_index": 1800,
+    "task_index": 18
+  }
+}

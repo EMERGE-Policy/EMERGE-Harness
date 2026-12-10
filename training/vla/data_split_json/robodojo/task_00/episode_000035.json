@@ -1,0 +1,177 @@
+{
+  "source_task": "Arrange the numbers from left to right to form the largest possible number, and place them on the pad.",
+  "total_frames": 739,
+  "fps": 25.0,
+  "frame_index_base": 0,
+  "interval_convention": "closed",
+  "segments": [
+    {
+      "segment_index": 0,
+      "skill": "pick",
+      "task": "Pick up the numbers",
+      "actor": "left",
+      "start_frame": 0,
+      "end_frame": 48
+    },
+    {
+      "segment_index": 1,
+      "skill": "place",
+      "task": "Place the numbers on the pad",
+      "actor": "left",
+      "start_frame": 49,
+      "end_frame": 83
+    },
+    {
+      "segment_index": 2,
+      "skill": "pick",
+      "task": "Pick up the numbers",
+      "actor": "right",
+      "start_frame": 92,
+      "end_frame": 145
+    },
+    {
+      "segment_index": 3,
+      "skill": "place",
+      "task": "Place the numbers",
+      "actor": "right",
+      "start_frame": 146,
+      "end_frame": 185
+    },
+    {
+      "segment_index": 4,
+      "skill": "pick",
+      "task": "Pick up the numbers",
+      "actor": "left",
+      "start_frame": 190,
+      "end_frame": 233
+    },
+    {
+      "segment_index": 5,
+      "skill": "place",
+      "task": "Place the numbers on the pad",
+      "actor": "left",
+      "start_frame": 234,
+      "end_frame": 263
+    },
+    {
+      "segment_index": 6,
+      "skill": "pick",
+      "task": "Pick up the numbers",
+      "actor": "left",
+      "start_frame": 298,
+      "end_frame": 315
+    },
+    {
+      "segment_index": 7,
+      "skill": "place",
+      "task": "Place the numbers",
+      "actor": "left",
+      "start_frame": 316,
+      "end_frame": 353
+    },
+    {
+      "segment_index": 8,
+      "skill": "pick",
+      "task": "Pick up the numbers",
+      "actor": "right",
+      "start_frame": 362,
+      "end_frame": 405
+    },
+    {
+      "segment_index": 9,
+      "skill": "place",
+      "task": "Place the numbers on the pad",
+      "actor": "right",
+      "start_frame": 406,
+      "end_frame": 435
+    },
+    {
+      "segment_index": 10,
+      "skill": "pick",
+      "task": "Pick up the numbers",
+      "actor": "right",
+      "start_frame": 473,
+      "end_frame": 493
+    },
+    {
+      "segment_index": 11,
+      "skill": "place",
+      "task": "Place the numbers on the pad",
+      "actor": "right",
+      "start_frame": 494,
+      "end_frame": 525
+    },
+    {
+      "segment_index": 12,
+      "skill": "pick",
+      "task": "Pick up the numbers",
+      "actor": "left",
+      "start_frame": 533,
+      "end_frame": 585
+    },
+    {
+      "segment_index": 13,
+      "skill": "place",
+      "task": "Place the numbers",
+      "actor": "left",
+      "start_frame": 586,
+      "end_frame": 625
+    },
+    {
+      "segment_index": 14,
+      "skill": "pick",
+      "task": "Pick up the numbers",
+      "actor": "right",
+      "start_frame": 633,
+      "end_frame": 678
+    },
+    {
+      "segment_index": 15,
+      "skill": "place",
+      "task": "Place the numbers on the pad",
+      "actor": "right",
+      "start_frame": 679,
+      "end_frame": 708
+    }
+  ],
+  "unlabelled_intervals": [
+    {
+      "start_frame": 84,
+      "end_frame": 91
+    },
+    {
+      "start_frame": 186,
+      "end_frame": 189
+    },
+    {
+      "start_frame": 264,
+      "end_frame": 297
+    },
+    {
+      "start_frame": 354,
+      "end_frame": 361
+    },
+    {
+      "start_frame": 436,
+      "end_frame": 472
+    },
+    {
+      "start_frame": 526,
+      "end_frame": 532
+    },
+    {
+      "start_frame": 626,
+      "end_frame": 632
+    },
+    {
+      "start_frame": 709,
+      "end_frame": 738
+    }
+  ],
+  "source_provenance": {
+    "dataset_repo_id": "RoboDojo-Benchmark/RoboDojo",
+    "dataset_revision": "91f76c28d93dd20c5fa46ce6a5a1d96a4f384acd",
+    "episode_index": 35,
+    "task_index": 0
+  }
+}

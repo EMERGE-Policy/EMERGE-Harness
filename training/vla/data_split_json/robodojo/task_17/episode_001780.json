@@ -1,0 +1,129 @@
+{
+  "source_task": "Place the mouse on the mouse pad, push the keyboard into the frame, put the figurine on the stand, place the alarm clock on the drawer, then open the drawer and put all remaining miscellaneous items inside.",
+  "total_frames": 718,
+  "fps": 25.0,
+  "frame_index_base": 0,
+  "interval_convention": "closed",
+  "segments": [
+    {
+      "segment_index": 0,
+      "skill": "pick",
+      "task": "Pick up the figurine",
+      "actor": "left",
+      "start_frame": 0,
+      "end_frame": 55
+    },
+    {
+      "segment_index": 1,
+      "skill": "place",
+      "task": "Place the figurine on the stand",
+      "actor": "left",
+      "start_frame": 56,
+      "end_frame": 158
+    },
+    {
+      "segment_index": 2,
+      "skill": "pick",
+      "task": "Pick up the alarm clock",
+      "actor": "left",
+      "start_frame": 159,
+      "end_frame": 245
+    },
+    {
+      "segment_index": 3,
+      "skill": "place",
+      "task": "Place the alarm clock on the drawer",
+      "actor": "left",
+      "start_frame": 246,
+      "end_frame": 305
+    },
+    {
+      "segment_index": 4,
+      "skill": "pick",
+      "task": "Pick up the mouse",
+      "actor": "right",
+      "start_frame": 312,
+      "end_frame": 393
+    },
+    {
+      "segment_index": 5,
+      "skill": "place",
+      "task": "Place the mouse on the mouse pad",
+      "actor": "right",
+      "start_frame": 394,
+      "end_frame": 455
+    },
+    {
+      "segment_index": 6,
+      "skill": "push",
+      "task": "Push the keyboard into the frame",
+      "actor": "right",
+      "start_frame": 456,
+      "end_frame": 533
+    },
+    {
+      "segment_index": 7,
+      "skill": "push",
+      "task": "Push the keyboard into the frame",
+      "actor": "left",
+      "start_frame": 531,
+      "end_frame": 585
+    },
+    {
+      "segment_index": 8,
+      "skill": "push",
+      "task": "Push the keyboard into the frame",
+      "actor": "right",
+      "start_frame": 580,
+      "end_frame": 598
+    },
+    {
+      "segment_index": 9,
+      "skill": "push",
+      "task": "Push the keyboard into the frame",
+      "actor": "left",
+      "start_frame": 586,
+      "end_frame": 610
+    },
+    {
+      "segment_index": 10,
+      "skill": "push",
+      "task": "Push the keyboard into the frame",
+      "actor": "right",
+      "start_frame": 599,
+      "end_frame": 620
+    },
+    {
+      "segment_index": 11,
+      "skill": "push",
+      "task": "Push the keyboard into the frame",
+      "actor": "left",
+      "start_frame": 611,
+      "end_frame": 650
+    },
+    {
+      "segment_index": 12,
+      "skill": "push",
+      "task": "Push the keyboard into the frame",
+      "actor": "right",
+      "start_frame": 621,
+      "end_frame": 698
+    }
+  ],
+  "unlabelled_intervals": [
+    {
+      "start_frame": 306,
+      "end_frame": 311
+    },
+    {
+      "start_frame": 699,
+      "end_frame": 717
+    }
+  ],
+  "source_provenance": {
+    "dataset_repo_id": "RoboDojo-Benchmark/RoboDojo",
+    "dataset_revision": "91f76c28d93dd20c5fa46ce6a5a1d96a4f384acd",
+    "episode_index": 1780,
+    "task_index": 17
+  }
+}

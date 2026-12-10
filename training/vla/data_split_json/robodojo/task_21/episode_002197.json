@@ -1,0 +1,117 @@
+{
+  "source_task": "Play tic-tac-toe as the first player and fill the board with the opponent.",
+  "total_frames": 878,
+  "fps": 25.0,
+  "frame_index_base": 0,
+  "interval_convention": "closed",
+  "segments": [
+    {
+      "segment_index": 0,
+      "skill": "pick",
+      "task": "Pick up a game piece to play tic-tac-toe as the first player.",
+      "actor": "left",
+      "start_frame": 0,
+      "end_frame": 37
+    },
+    {
+      "segment_index": 1,
+      "skill": "place",
+      "task": "Place the game piece on the board.",
+      "actor": "left",
+      "start_frame": 38,
+      "end_frame": 85
+    },
+    {
+      "segment_index": 2,
+      "skill": "pick",
+      "task": "Pick up a game piece to play tic-tac-toe as the first player.",
+      "actor": "left",
+      "start_frame": 190,
+      "end_frame": 227
+    },
+    {
+      "segment_index": 3,
+      "skill": "place",
+      "task": "Place the game piece on the board.",
+      "actor": "left",
+      "start_frame": 228,
+      "end_frame": 275
+    },
+    {
+      "segment_index": 4,
+      "skill": "pick",
+      "task": "Pick up a game piece to play tic-tac-toe as the first player.",
+      "actor": "left",
+      "start_frame": 380,
+      "end_frame": 422
+    },
+    {
+      "segment_index": 5,
+      "skill": "place",
+      "task": "Place the game piece on the board.",
+      "actor": "left",
+      "start_frame": 423,
+      "end_frame": 465
+    },
+    {
+      "segment_index": 6,
+      "skill": "pick",
+      "task": "Pick up a game piece to play tic-tac-toe as the first player.",
+      "actor": "right",
+      "start_frame": 581,
+      "end_frame": 619
+    },
+    {
+      "segment_index": 7,
+      "skill": "place",
+      "task": "Place the game piece on the board.",
+      "actor": "right",
+      "start_frame": 620,
+      "end_frame": 670
+    },
+    {
+      "segment_index": 8,
+      "skill": "pick",
+      "task": "Pick up a game piece to play tic-tac-toe as the first player.",
+      "actor": "right",
+      "start_frame": 772,
+      "end_frame": 816
+    },
+    {
+      "segment_index": 9,
+      "skill": "place",
+      "task": "Place the game piece on the board.",
+      "actor": "right",
+      "start_frame": 817,
+      "end_frame": 860
+    }
+  ],
+  "unlabelled_intervals": [
+    {
+      "start_frame": 86,
+      "end_frame": 189
+    },
+    {
+      "start_frame": 276,
+      "end_frame": 379
+    },
+    {
+      "start_frame": 466,
+      "end_frame": 580
+    },
+    {
+      "start_frame": 671,
+      "end_frame": 771
+    },
+    {
+      "start_frame": 861,
+      "end_frame": 877
+    }
+  ],
+  "source_provenance": {
+    "dataset_repo_id": "RoboDojo-Benchmark/RoboDojo",
+    "dataset_revision": "91f76c28d93dd20c5fa46ce6a5a1d96a4f384acd",
+    "episode_index": 2197,
+    "task_index": 21
+  }
+}

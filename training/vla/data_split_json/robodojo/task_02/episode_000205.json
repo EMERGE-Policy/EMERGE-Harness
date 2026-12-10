@@ -1,0 +1,149 @@
+{
+  "source_task": "Sort the objects by category into the three baskets.",
+  "total_frames": 997,
+  "fps": 25.0,
+  "frame_index_base": 0,
+  "interval_convention": "closed",
+  "segments": [
+    {
+      "segment_index": 0,
+      "skill": "pick",
+      "task": "Pick up the objects.",
+      "actor": "left",
+      "start_frame": 0,
+      "end_frame": 80
+    },
+    {
+      "segment_index": 1,
+      "skill": "place",
+      "task": "Place the objects by category into the three baskets.",
+      "actor": "left",
+      "start_frame": 81,
+      "end_frame": 125
+    },
+    {
+      "segment_index": 2,
+      "skill": "pick",
+      "task": "Pick up the objects.",
+      "actor": "left",
+      "start_frame": 126,
+      "end_frame": 183
+    },
+    {
+      "segment_index": 3,
+      "skill": "place",
+      "task": "Place the objects by category into the three baskets.",
+      "actor": "left",
+      "start_frame": 184,
+      "end_frame": 230
+    },
+    {
+      "segment_index": 4,
+      "skill": "pick",
+      "task": "Pick up the objects.",
+      "actor": "left",
+      "start_frame": 231,
+      "end_frame": 290
+    },
+    {
+      "segment_index": 5,
+      "skill": "place",
+      "task": "Place the objects by category into the three baskets.",
+      "actor": "left",
+      "start_frame": 291,
+      "end_frame": 345
+    },
+    {
+      "segment_index": 6,
+      "skill": "pick",
+      "task": "Pick up the objects.",
+      "actor": "left",
+      "start_frame": 346,
+      "end_frame": 453
+    },
+    {
+      "segment_index": 7,
+      "skill": "place",
+      "task": "Place the objects by category into the three baskets.",
+      "actor": "left",
+      "start_frame": 454,
+      "end_frame": 493
+    },
+    {
+      "segment_index": 8,
+      "skill": "pick",
+      "task": "Pick up the objects.",
+      "actor": "right",
+      "start_frame": 496,
+      "end_frame": 600
+    },
+    {
+      "segment_index": 9,
+      "skill": "place",
+      "task": "Place the objects by category into the three baskets.",
+      "actor": "right",
+      "start_frame": 601,
+      "end_frame": 643
+    },
+    {
+      "segment_index": 10,
+      "skill": "pick",
+      "task": "Pick up the objects.",
+      "actor": "right",
+      "start_frame": 644,
+      "end_frame": 730
+    },
+    {
+      "segment_index": 11,
+      "skill": "place",
+      "task": "Place the objects by category into the three baskets.",
+      "actor": "right",
+      "start_frame": 731,
+      "end_frame": 790
+    },
+    {
+      "segment_index": 12,
+      "skill": "pick",
+      "task": "Pick up the objects.",
+      "actor": "right",
+      "start_frame": 791,
+      "end_frame": 863
+    },
+    {
+      "segment_index": 13,
+      "skill": "place",
+      "task": "Place the objects by category into the three baskets.",
+      "actor": "right",
+      "start_frame": 864,
+      "end_frame": 898
+    },
+    {
+      "segment_index": 14,
+      "skill": "pick",
+      "task": "Pick up the objects.",
+      "actor": "right",
+      "start_frame": 899,
+      "end_frame": 938
+    },
+    {
+      "segment_index": 15,
+      "skill": "place",
+      "task": "Place the objects by category into the three baskets.",
+      "actor": "right",
+      "start_frame": 939,
+      "end_frame": 996
+    }
+  ],
+  "unlabelled_intervals": [
+    {
+      "start_frame": 494,
+      "end_frame": 495
+    }
+  ],
+  "source_provenance": {
+    "dataset_repo_id": "RoboDojo-Benchmark/RoboDojo",
+    "dataset_revision": "91f76c28d93dd20c5fa46ce6a5a1d96a4f384acd",
+    "episode_index": 205,
+    "task_index": 2
+  }
+}

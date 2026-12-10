@@ -1,0 +1,40 @@
+{
+  "source_task": "Pour the liquid from the bottle into the cup.",
+  "total_frames": 191,
+  "fps": 25.0,
+  "frame_index_base": 0,
+  "interval_convention": "closed",
+  "segments": [
+    {
+      "segment_index": 0,
+      "skill": "pick",
+      "task": "Pick up the bottle.",
+      "actor": "left",
+      "start_frame": 0,
+      "end_frame": 23
+    },
+    {
+      "segment_index": 1,
+      "skill": "pour",
+      "task": "Pour the liquid from the bottle into the cup.",
+      "actor": "left",
+      "start_frame": 24,
+      "end_frame": 158
+    },
+    {
+      "segment_index": 2,
+      "skill": "place",
+      "task": "Place the bottle.",
+      "actor": "left",
+      "start_frame": 159,
+      "end_frame": 190
+    }
+  ],
+  "unlabelled_intervals": [],
+  "source_provenance": {
+    "dataset_repo_id": "RoboDojo-Benchmark/RoboDojo",
+    "dataset_revision": "91f76c28d93dd20c5fa46ce6a5a1d96a4f384acd",
+    "episode_index": 2481,
+    "task_index": 24
+  }
+}

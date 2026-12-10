@@ -1,0 +1,169 @@
+{
+  "source_task": "Observe the object placement order, remember it, then place the corresponding objects into the basket in the same order.",
+  "total_frames": 1221,
+  "fps": 25.0,
+  "frame_index_base": 0,
+  "interval_convention": "closed",
+  "segments": [
+    {
+      "segment_index": 0,
+      "skill": "pick",
+      "task": "Pick up the corresponding objects.",
+      "actor": "right",
+      "start_frame": 0,
+      "end_frame": 533
+    },
+    {
+      "segment_index": 1,
+      "skill": "place",
+      "task": "Place the corresponding objects.",
+      "actor": "right",
+      "start_frame": 534,
+      "end_frame": 573
+    },
+    {
+      "segment_index": 2,
+      "skill": "pick",
+      "task": "Pick up the corresponding objects.",
+      "actor": "left",
+      "start_frame": 580,
+      "end_frame": 625
+    },
+    {
+      "segment_index": 3,
+      "skill": "place",
+      "task": "Place the corresponding objects into the basket in the same order.",
+      "actor": "left",
+      "start_frame": 626,
+      "end_frame": 673
+    },
+    {
+      "segment_index": 4,
+      "skill": "pick",
+      "task": "Pick up the corresponding objects",
+      "actor": "left",
+      "start_frame": 674,
+      "end_frame": 708
+    },
+    {
+      "segment_index": 5,
+      "skill": "place",
+      "task": "Place the corresponding objects into the basket in the same order",
+      "actor": "left",
+      "start_frame": 709,
+      "end_frame": 738
+    },
+    {
+      "segment_index": 6,
+      "skill": "pick",
+      "task": "Pick up the corresponding objects",
+      "actor": "left",
+      "start_frame": 739,
+      "end_frame": 785
+    },
+    {
+      "segment_index": 7,
+      "skill": "place",
+      "task": "Place the corresponding objects into the basket in the same order",
+      "actor": "left",
+      "start_frame": 786,
+      "end_frame": 823
+    },
+    {
+      "segment_index": 8,
+      "skill": "pick",
+      "task": "Pick up the corresponding objects",
+      "actor": "right",
+      "start_frame": 834,
+      "end_frame": 878
+    },
+    {
+      "segment_index": 9,
+      "skill": "place",
+      "task": "Place the corresponding objects",
+      "actor": "right",
+      "start_frame": 879,
+      "end_frame": 910
+    },
+    {
+      "segment_index": 10,
+      "skill": "pick",
+      "task": "Pick up the corresponding objects",
+      "actor": "left",
+      "start_frame": 921,
+      "end_frame": 965
+    },
+    {
+      "segment_index": 11,
+      "skill": "place",
+      "task": "Place the corresponding objects into the basket in the same order",
+      "actor": "left",
+      "start_frame": 966,
+      "end_frame": 1008
+    },
+    {
+      "segment_index": 12,
+      "skill": "pick",
+      "task": "Pick up the corresponding objects",
+      "actor": "right",
+      "start_frame": 1017,
+      "end_frame": 1055
+    },
+    {
+      "segment_index": 13,
+      "skill": "place",
+      "task": "Place the corresponding objects",
+      "actor": "right",
+      "start_frame": 1056,
+      "end_frame": 1095
+    },
+    {
+      "segment_index": 14,
+      "skill": "pick",
+      "task": "Pick up the corresponding objects",
+      "actor": "left",
+      "start_frame": 1104,
+      "end_frame": 1138
+    },
+    {
+      "segment_index": 15,
+      "skill": "place",
+      "task": "Place the corresponding objects into the basket in the same order",
+      "actor": "left",
+      "start_frame": 1139,
+      "end_frame": 1188
+    }
+  ],
+  "unlabelled_intervals": [
+    {
+      "start_frame": 574,
+      "end_frame": 579
+    },
+    {
+      "start_frame": 824,
+      "end_frame": 833
+    },
+    {
+      "start_frame": 911,
+      "end_frame": 920
+    },
+    {
+      "start_frame": 1009,
+      "end_frame": 1016
+    },
+    {
+      "start_frame": 1096,
+      "end_frame": 1103
+    },
+    {
+      "start_frame": 1189,
+      "end_frame": 1220
+    }
+  ],
+  "source_provenance": {
+    "dataset_repo_id": "RoboDojo-Benchmark/RoboDojo",
+    "dataset_revision": "91f76c28d93dd20c5fa46ce6a5a1d96a4f384acd",
+    "episode_index": 1127,
+    "task_index": 11
+  }
+}

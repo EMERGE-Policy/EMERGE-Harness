@@ -1,0 +1,49 @@
+{
+  "source_task": "Pick up the coin from the holder and insert it precisely into the coin bank.",
+  "total_frames": 195,
+  "fps": 25.0,
+  "frame_index_base": 0,
+  "interval_convention": "closed",
+  "segments": [
+    {
+      "segment_index": 0,
+      "skill": "pick",
+      "task": "Pick up the coin from the holder",
+      "actor": "left",
+      "start_frame": 0,
+      "end_frame": 55
+    },
+    {
+      "segment_index": 1,
+      "skill": "hold",
+      "task": "Hold the coin bank",
+      "actor": "right",
+      "start_frame": 90,
+      "end_frame": 178
+    },
+    {
+      "segment_index": 2,
+      "skill": "insert",
+      "task": "Insert the coin precisely into the coin bank",
+      "actor": "left",
+      "start_frame": 91,
+      "end_frame": 128
+    }
+  ],
+  "unlabelled_intervals": [
+    {
+      "start_frame": 56,
+      "end_frame": 89
+    },
+    {
+      "start_frame": 179,
+      "end_frame": 194
+    }
+  ],
+  "source_provenance": {
+    "dataset_repo_id": "RoboDojo-Benchmark/RoboDojo",
+    "dataset_revision": "91f76c28d93dd20c5fa46ce6a5a1d96a4f384acd",
+    "episode_index": 407,
+    "task_index": 4
+  }
+}

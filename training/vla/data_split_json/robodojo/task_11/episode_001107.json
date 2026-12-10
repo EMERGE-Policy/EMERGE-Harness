@@ -1,0 +1,173 @@
+{
+  "source_task": "Observe the object placement order, remember it, then place the corresponding objects into the basket in the same order.",
+  "total_frames": 1225,
+  "fps": 25.0,
+  "frame_index_base": 0,
+  "interval_convention": "closed",
+  "segments": [
+    {
+      "segment_index": 0,
+      "skill": "pick",
+      "task": "Pick up the corresponding objects",
+      "actor": "left",
+      "start_frame": 0,
+      "end_frame": 533
+    },
+    {
+      "segment_index": 1,
+      "skill": "place",
+      "task": "Place the corresponding objects into the basket in the same order",
+      "actor": "left",
+      "start_frame": 534,
+      "end_frame": 575
+    },
+    {
+      "segment_index": 2,
+      "skill": "pick",
+      "task": "Pick up the corresponding objects",
+      "actor": "right",
+      "start_frame": 581,
+      "end_frame": 623
+    },
+    {
+      "segment_index": 3,
+      "skill": "place",
+      "task": "Place the corresponding objects",
+      "actor": "right",
+      "start_frame": 624,
+      "end_frame": 658
+    },
+    {
+      "segment_index": 4,
+      "skill": "pick",
+      "task": "Pick up the corresponding objects.",
+      "actor": "left",
+      "start_frame": 670,
+      "end_frame": 713
+    },
+    {
+      "segment_index": 5,
+      "skill": "place",
+      "task": "Place the corresponding objects into the basket in the same order.",
+      "actor": "left",
+      "start_frame": 714,
+      "end_frame": 760
+    },
+    {
+      "segment_index": 6,
+      "skill": "pick",
+      "task": "Pick up the corresponding objects.",
+      "actor": "right",
+      "start_frame": 763,
+      "end_frame": 805
+    },
+    {
+      "segment_index": 7,
+      "skill": "place",
+      "task": "Place the corresponding objects.",
+      "actor": "right",
+      "start_frame": 806,
+      "end_frame": 843
+    },
+    {
+      "segment_index": 8,
+      "skill": "pick",
+      "task": "Pick up the corresponding objects",
+      "actor": "left",
+      "start_frame": 847,
+      "end_frame": 890
+    },
+    {
+      "segment_index": 9,
+      "skill": "place",
+      "task": "Place the corresponding objects into the basket in the same order",
+      "actor": "left",
+      "start_frame": 891,
+      "end_frame": 933
+    },
+    {
+      "segment_index": 10,
+      "skill": "pick",
+      "task": "Pick up the corresponding objects",
+      "actor": "left",
+      "start_frame": 934,
+      "end_frame": 978
+    },
+    {
+      "segment_index": 11,
+      "skill": "place",
+      "task": "Place the corresponding objects into the basket in the same order",
+      "actor": "left",
+      "start_frame": 979,
+      "end_frame": 1013
+    },
+    {
+      "segment_index": 12,
+      "skill": "pick",
+      "task": "Pick up the corresponding objects",
+      "actor": "right",
+      "start_frame": 1023,
+      "end_frame": 1068
+    },
+    {
+      "segment_index": 13,
+      "skill": "place",
+      "task": "Place the corresponding objects",
+      "actor": "right",
+      "start_frame": 1069,
+      "end_frame": 1108
+    },
+    {
+      "segment_index": 14,
+      "skill": "pick",
+      "task": "Pick up the corresponding objects",
+      "actor": "left",
+      "start_frame": 1111,
+      "end_frame": 1155
+    },
+    {
+      "segment_index": 15,
+      "skill": "place",
+      "task": "Place the corresponding objects into the basket in the same order",
+      "actor": "left",
+      "start_frame": 1156,
+      "end_frame": 1205
+    }
+  ],
+  "unlabelled_intervals": [
+    {
+      "start_frame": 576,
+      "end_frame": 580
+    },
+    {
+      "start_frame": 659,
+      "end_frame": 669
+    },
+    {
+      "start_frame": 761,
+      "end_frame": 762
+    },
+    {
+      "start_frame": 844,
+      "end_frame": 846
+    },
+    {
+      "start_frame": 1014,
+      "end_frame": 1022
+    },
+    {
+      "start_frame": 1109,
+      "end_frame": 1110
+    },
+    {
+      "start_frame": 1206,
+      "end_frame": 1224
+    }
+  ],
+  "source_provenance": {
+    "dataset_repo_id": "RoboDojo-Benchmark/RoboDojo",
+    "dataset_revision": "91f76c28d93dd20c5fa46ce6a5a1d96a4f384acd",
+    "episode_index": 1107,
+    "task_index": 11
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "source_task": "Stack the three bowls together.",
+  "total_frames": 591,
+  "fps": 25.0,
+  "frame_index_base": 0,
+  "interval_convention": "closed",
+  "segments": [
+    {
+      "segment_index": 0,
+      "skill": "pick",
+      "task": "Pick up the three bowls.",
+      "actor": "right",
+      "start_frame": 0,
+      "end_frame": 53
+    },
+    {
+      "segment_index": 1,
+      "skill": "place",
+      "task": "Place the three bowls.",
+      "actor": "right",
+      "start_frame": 54,
+      "end_frame": 135
+    },
+    {
+      "segment_index": 2,
+      "skill": "pick",
+      "task": "Pick up the three bowls.",
+      "actor": "left",
+      "start_frame": 121,
+      "end_frame": 188
+    },
+    {
+      "segment_index": 3,
+      "skill": "stack",
+      "task": "Stack the three bowls together.",
+      "actor": "left",
+      "start_frame": 189,
+      "end_frame": 308
+    },
+    {
+      "segment_index": 4,
+      "skill": "pick",
+      "task": "Pick up the three bowls.",
+      "actor": "left",
+      "start_frame": 309,
+      "end_frame": 425
+    },
+    {
+      "segment_index": 5,
+      "skill": "stack",
+      "task": "Stack the three bowls together.",
+      "actor": "left",
+      "start_frame": 426,
+      "end_frame": 563
+    }
+  ],
+  "unlabelled_intervals": [
+    {
+      "start_frame": 564,
+      "end_frame": 590
+    }
+  ],
+  "source_provenance": {
+    "dataset_repo_id": "RoboDojo-Benchmark/RoboDojo",
+    "dataset_revision": "91f76c28d93dd20c5fa46ce6a5a1d96a4f384acd",
+    "episode_index": 3086,
+    "task_index": 30
+  }
+}

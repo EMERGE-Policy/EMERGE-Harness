@@ -1,0 +1,77 @@
+{
+  "source_task": "Stack the three blocks with different textures.",
+  "total_frames": 274,
+  "fps": 25.0,
+  "frame_index_base": 0,
+  "interval_convention": "closed",
+  "segments": [
+    {
+      "segment_index": 0,
+      "skill": "pick",
+      "task": "Pick up the three blocks with different textures.",
+      "actor": "left",
+      "start_frame": 0,
+      "end_frame": 48
+    },
+    {
+      "segment_index": 1,
+      "skill": "place",
+      "task": "Place the three blocks with different textures.",
+      "actor": "left",
+      "start_frame": 49,
+      "end_frame": 68
+    },
+    {
+      "segment_index": 2,
+      "skill": "pick",
+      "task": "Pick up the three blocks with different textures.",
+      "actor": "right",
+      "start_frame": 81,
+      "end_frame": 126
+    },
+    {
+      "segment_index": 3,
+      "skill": "stack",
+      "task": "Stack the three blocks with different textures.",
+      "actor": "right",
+      "start_frame": 127,
+      "end_frame": 155
+    },
+    {
+      "segment_index": 4,
+      "skill": "pick",
+      "task": "Pick up the three blocks with different textures.",
+      "actor": "left",
+      "start_frame": 166,
+      "end_frame": 212
+    },
+    {
+      "segment_index": 5,
+      "skill": "stack",
+      "task": "Stack the three blocks with different textures.",
+      "actor": "left",
+      "start_frame": 213,
+      "end_frame": 240
+    }
+  ],
+  "unlabelled_intervals": [
+    {
+      "start_frame": 69,
+      "end_frame": 80
+    },
+    {
+      "start_frame": 156,
+      "end_frame": 165
+    },
+    {
+      "start_frame": 241,
+      "end_frame": 273
+    }
+  ],
+  "source_provenance": {
+    "dataset_repo_id": "RoboDojo-Benchmark/RoboDojo",
+    "dataset_revision": "91f76c28d93dd20c5fa46ce6a5a1d96a4f384acd",
+    "episode_index": 2950,
+    "task_index": 29
+  }
+}

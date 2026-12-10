@@ -1,0 +1,201 @@
+{
+  "source_task": "Place all stacking toy pieces onto the correct pegs.",
+  "total_frames": 931,
+  "fps": 25.0,
+  "frame_index_base": 0,
+  "interval_convention": "closed",
+  "segments": [
+    {
+      "segment_index": 0,
+      "skill": "pick",
+      "task": "Pick up the stacking toy pieces.",
+      "actor": "left",
+      "start_frame": 0,
+      "end_frame": 38
+    },
+    {
+      "segment_index": 1,
+      "skill": "insert",
+      "task": "Insert the stacking toy pieces onto the correct pegs.",
+      "actor": "left",
+      "start_frame": 39,
+      "end_frame": 78
+    },
+    {
+      "segment_index": 2,
+      "skill": "pick",
+      "task": "Pick up the stacking toy pieces.",
+      "actor": "left",
+      "start_frame": 79,
+      "end_frame": 130
+    },
+    {
+      "segment_index": 3,
+      "skill": "insert",
+      "task": "Insert the stacking toy pieces onto the correct pegs.",
+      "actor": "left",
+      "start_frame": 131,
+      "end_frame": 168
+    },
+    {
+      "segment_index": 4,
+      "skill": "pick",
+      "task": "Pick up the stacking toy pieces.",
+      "actor": "left",
+      "start_frame": 169,
+      "end_frame": 218
+    },
+    {
+      "segment_index": 5,
+      "skill": "insert",
+      "task": "Insert the stacking toy pieces onto the correct pegs.",
+      "actor": "left",
+      "start_frame": 219,
+      "end_frame": 253
+    },
+    {
+      "segment_index": 6,
+      "skill": "pick",
+      "task": "Pick up the stacking toy pieces.",
+      "actor": "right",
+      "start_frame": 267,
+      "end_frame": 308
+    },
+    {
+      "segment_index": 7,
+      "skill": "insert",
+      "task": "Insert the stacking toy pieces onto the correct pegs.",
+      "actor": "right",
+      "start_frame": 309,
+      "end_frame": 343
+    },
+    {
+      "segment_index": 8,
+      "skill": "pick",
+      "task": "Pick up the stacking toy pieces.",
+      "actor": "left",
+      "start_frame": 356,
+      "end_frame": 398
+    },
+    {
+      "segment_index": 9,
+      "skill": "insert",
+      "task": "Insert the stacking toy pieces onto the correct pegs.",
+      "actor": "left",
+      "start_frame": 399,
+      "end_frame": 433
+    },
+    {
+      "segment_index": 10,
+      "skill": "pick",
+      "task": "Pick up the stacking toy pieces.",
+      "actor": "right",
+      "start_frame": 447,
+      "end_frame": 488
+    },
+    {
+      "segment_index": 11,
+      "skill": "insert",
+      "task": "Insert the stacking toy pieces onto the correct pegs.",
+      "actor": "right",
+      "start_frame": 489,
+      "end_frame": 528
+    },
+    {
+      "segment_index": 12,
+      "skill": "pick",
+      "task": "Pick up the stacking toy pieces.",
+      "actor": "right",
+      "start_frame": 529,
+      "end_frame": 578
+    },
+    {
+      "segment_index": 13,
+      "skill": "insert",
+      "task": "Insert the stacking toy pieces onto the correct pegs.",
+      "actor": "right",
+      "start_frame": 579,
+      "end_frame": 615
+    },
+    {
+      "segment_index": 14,
+      "skill": "pick",
+      "task": "Pick up the stacking toy pieces.",
+      "actor": "left",
+      "start_frame": 631,
+      "end_frame": 673
+    },
+    {
+      "segment_index": 15,
+      "skill": "insert",
+      "task": "Insert the stacking toy pieces onto the correct pegs.",
+      "actor": "left",
+      "start_frame": 674,
+      "end_frame": 710
+    },
+    {
+      "segment_index": 16,
+      "skill": "pick",
+      "task": "Pick up the stacking toy pieces.",
+      "actor": "right",
+      "start_frame": 725,
+      "end_frame": 768
+    },
+    {
+      "segment_index": 17,
+      "skill": "insert",
+      "task": "Insert the stacking toy pieces onto the correct pegs.",
+      "actor": "right",
+      "start_frame": 769,
+      "end_frame": 805
+    },
+    {
+      "segment_index": 18,
+      "skill": "pick",
+      "task": "Pick up the stacking toy pieces.",
+      "actor": "right",
+      "start_frame": 806,
+      "end_frame": 853
+    },
+    {
+      "segment_index": 19,
+      "skill": "insert",
+      "task": "Insert the stacking toy pieces onto the correct pegs.",
+      "actor": "right",
+      "start_frame": 854,
+      "end_frame": 888
+    }
+  ],
+  "unlabelled_intervals": [
+    {
+      "start_frame": 254,
+      "end_frame": 266
+    },
+    {
+      "start_frame": 344,
+      "end_frame": 355
+    },
+    {
+      "start_frame": 434,
+      "end_frame": 446
+    },
+    {
+      "start_frame": 616,
+      "end_frame": 630
+    },
+    {
+      "start_frame": 711,
+      "end_frame": 724
+    },
+    {
+      "start_frame": 889,
+      "end_frame": 930
+    }
+  ],
+  "source_provenance": {
+    "dataset_repo_id": "RoboDojo-Benchmark/RoboDojo",
+    "dataset_revision": "91f76c28d93dd20c5fa46ce6a5a1d96a4f384acd",
+    "episode_index": 2010,
+    "task_index": 20
+  }
+}

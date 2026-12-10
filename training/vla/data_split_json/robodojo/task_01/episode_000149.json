@@ -1,0 +1,121 @@
+{
+  "source_task": "Build a tower using the wooden blocks and wooden boards.",
+  "total_frames": 737,
+  "fps": 25.0,
+  "frame_index_base": 0,
+  "interval_convention": "closed",
+  "segments": [
+    {
+      "segment_index": 0,
+      "skill": "pick",
+      "task": "Pick up the wooden blocks",
+      "actor": "left",
+      "start_frame": 0,
+      "end_frame": 38
+    },
+    {
+      "segment_index": 1,
+      "skill": "place",
+      "task": "Place the wooden blocks",
+      "actor": "left",
+      "start_frame": 39,
+      "end_frame": 75
+    },
+    {
+      "segment_index": 2,
+      "skill": "pick",
+      "task": "Pick up the wooden blocks",
+      "actor": "right",
+      "start_frame": 85,
+      "end_frame": 125
+    },
+    {
+      "segment_index": 3,
+      "skill": "place",
+      "task": "Place the wooden blocks",
+      "actor": "right",
+      "start_frame": 126,
+      "end_frame": 163
+    },
+    {
+      "segment_index": 4,
+      "skill": "stack",
+      "task": "Stack the wooden boards on the wooden blocks to build a tower",
+      "actor": "both",
+      "start_frame": 174,
+      "end_frame": 248
+    },
+    {
+      "segment_index": 5,
+      "skill": "stack",
+      "task": "Stack the wooden blocks on the wooden boards",
+      "actor": "left",
+      "start_frame": 249,
+      "end_frame": 348
+    },
+    {
+      "segment_index": 6,
+      "skill": "stack",
+      "task": "Stack the wooden blocks on the wooden boards",
+      "actor": "right",
+      "start_frame": 354,
+      "end_frame": 440
+    },
+    {
+      "segment_index": 7,
+      "skill": "stack",
+      "task": "Stack the wooden boards on the wooden blocks to build a tower",
+      "actor": "both",
+      "start_frame": 447,
+      "end_frame": 528
+    },
+    {
+      "segment_index": 8,
+      "skill": "stack",
+      "task": "Stack the wooden blocks on the wooden boards",
+      "actor": "left",
+      "start_frame": 529,
+      "end_frame": 618
+    },
+    {
+      "segment_index": 9,
+      "skill": "stack",
+      "task": "Stack the wooden blocks on the wooden blocks",
+      "actor": "right",
+      "start_frame": 623,
+      "end_frame": 708
+    }
+  ],
+  "unlabelled_intervals": [
+    {
+      "start_frame": 76,
+      "end_frame": 84
+    },
+    {
+      "start_frame": 164,
+      "end_frame": 173
+    },
+    {
+      "start_frame": 349,
+      "end_frame": 353
+    },
+    {
+      "start_frame": 441,
+      "end_frame": 446
+    },
+    {
+      "start_frame": 619,
+      "end_frame": 622
+    },
+    {
+      "start_frame": 709,
+      "end_frame": 736
+    }
+  ],
+  "source_provenance": {
+    "dataset_repo_id": "RoboDojo-Benchmark/RoboDojo",
+    "dataset_revision": "91f76c28d93dd20c5fa46ce6a5a1d96a4f384acd",
+    "episode_index": 149,
+    "task_index": 1
+  }
+}

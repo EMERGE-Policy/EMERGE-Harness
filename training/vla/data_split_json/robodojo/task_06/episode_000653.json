@@ -1,0 +1,113 @@
+{
+  "source_task": "Insert and tighten each screw into the nut of the same color.",
+  "total_frames": 1314,
+  "fps": 25.0,
+  "frame_index_base": 0,
+  "interval_convention": "closed",
+  "segments": [
+    {
+      "segment_index": 0,
+      "skill": "pick",
+      "task": "Pick up the nut of the same color.",
+      "actor": "left",
+      "start_frame": 0,
+      "end_frame": 45
+    },
+    {
+      "segment_index": 1,
+      "skill": "insert",
+      "task": "Insert the screw into the nut of the same color.",
+      "actor": "left",
+      "start_frame": 46,
+      "end_frame": 85
+    },
+    {
+      "segment_index": 2,
+      "skill": "tighten",
+      "task": "Tighten the screw into the nut of the same color.",
+      "actor": "left",
+      "start_frame": 86,
+      "end_frame": 405
+    },
+    {
+      "segment_index": 3,
+      "skill": "pick",
+      "task": "Pick up the nut of the same color.",
+      "actor": "left",
+      "start_frame": 406,
+      "end_frame": 460
+    },
+    {
+      "segment_index": 4,
+      "skill": "place",
+      "task": "Place the nut of the same color.",
+      "actor": "left",
+      "start_frame": 461,
+      "end_frame": 500
+    },
+    {
+      "segment_index": 5,
+      "skill": "pick",
+      "task": "Pick up the nut of the same color.",
+      "actor": "right",
+      "start_frame": 507,
+      "end_frame": 555
+    },
+    {
+      "segment_index": 6,
+      "skill": "insert",
+      "task": "Insert the screw into the nut of the same color.",
+      "actor": "right",
+      "start_frame": 556,
+      "end_frame": 590
+    },
+    {
+      "segment_index": 7,
+      "skill": "tighten",
+      "task": "Tighten the screw into the nut of the same color.",
+      "actor": "right",
+      "start_frame": 591,
+      "end_frame": 915
+    },
+    {
+      "segment_index": 8,
+      "skill": "pick",
+      "task": "Pick up the nut of the same color.",
+      "actor": "right",
+      "start_frame": 916,
+      "end_frame": 955
+    },
+    {
+      "segment_index": 9,
+      "skill": "insert",
+      "task": "Insert the screw into the nut of the same color.",
+      "actor": "right",
+      "start_frame": 956,
+      "end_frame": 985
+    },
+    {
+      "segment_index": 10,
+      "skill": "tighten",
+      "task": "Tighten the screw into the nut of the same color.",
+      "actor": "right",
+      "start_frame": 986,
+      "end_frame": 1285
+    }
+  ],
+  "unlabelled_intervals": [
+    {
+      "start_frame": 501,
+      "end_frame": 506
+    },
+    {
+      "start_frame": 1286,
+      "end_frame": 1313
+    }
+  ],
+  "source_provenance": {
+    "dataset_repo_id": "RoboDojo-Benchmark/RoboDojo",
+    "dataset_revision": "91f76c28d93dd20c5fa46ce6a5a1d96a4f384acd",
+    "episode_index": 653,
+    "task_index": 6
+  }
+}

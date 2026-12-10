@@ -1,0 +1,97 @@
+{
+  "source_task": "Wait for the opponent to discard a tile, then declare a kong with the matching tiles.",
+  "total_frames": 366,
+  "fps": 25.0,
+  "frame_index_base": 0,
+  "interval_convention": "closed",
+  "segments": [
+    {
+      "segment_index": 0,
+      "skill": "pick",
+      "task": "Pick up the matching tiles.",
+      "actor": "left",
+      "start_frame": 0,
+      "end_frame": 88
+    },
+    {
+      "segment_index": 1,
+      "skill": "place",
+      "task": "Place the matching tiles to declare a kong.",
+      "actor": "left",
+      "start_frame": 89,
+      "end_frame": 101
+    },
+    {
+      "segment_index": 2,
+      "skill": "pick",
+      "task": "Pick up the matching tiles.",
+      "actor": "left",
+      "start_frame": 103,
+      "end_frame": 136
+    },
+    {
+      "segment_index": 3,
+      "skill": "place",
+      "task": "Place the matching tiles to declare a kong.",
+      "actor": "left",
+      "start_frame": 137,
+      "end_frame": 163
+    },
+    {
+      "segment_index": 4,
+      "skill": "pick",
+      "task": "Pick up the matching tiles.",
+      "actor": "left",
+      "start_frame": 164,
+      "end_frame": 183
+    },
+    {
+      "segment_index": 5,
+      "skill": "place",
+      "task": "Place the matching tiles to declare a kong.",
+      "actor": "left",
+      "start_frame": 184,
+      "end_frame": 204
+    },
+    {
+      "segment_index": 6,
+      "skill": "pick",
+      "task": "Pick up a tile.",
+      "actor": "left",
+      "start_frame": 205,
+      "end_frame": 220
+    },
+    {
+      "segment_index": 7,
+      "skill": "handover",
+      "task": "Hand over a tile.",
+      "actor": "both",
+      "start_frame": 268,
+      "end_frame": 329
+    },
+    {
+      "segment_index": 8,
+      "skill": "place",
+      "task": "Place the matching tiles to declare a kong.",
+      "actor": "right",
+      "start_frame": 330,
+      "end_frame": 365
+    }
+  ],
+  "unlabelled_intervals": [
+    {
+      "start_frame": 102,
+      "end_frame": 102
+    },
+    {
+      "start_frame": 221,
+      "end_frame": 267
+    }
+  ],
+  "source_provenance": {
+    "dataset_repo_id": "RoboDojo-Benchmark/RoboDojo",
+    "dataset_revision": "91f76c28d93dd20c5fa46ce6a5a1d96a4f384acd",
+    "episode_index": 1431,
+    "task_index": 14
+  }
+}
