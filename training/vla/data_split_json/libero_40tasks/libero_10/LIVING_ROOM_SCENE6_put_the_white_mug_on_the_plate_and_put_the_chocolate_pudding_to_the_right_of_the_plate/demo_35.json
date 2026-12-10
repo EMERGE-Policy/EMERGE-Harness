@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0.0",
+  "episode_id": "living_room6_demo_35",
+  "annotation_status": "pending_validation",
+  "source_task": "put the white mug on the plate and put the chocolate pudding to the right of the plate",
+  "total_frames": 286,
+  "fps": 20.0,
+  "frame_index_base": 0,
+  "interval_convention": "closed",
+  "segments": [
+    {
+      "segment_index": 0,
+      "skill": "pick",
+      "task": "Pick up the white mug.",
+      "start_frame": 0,
+      "end_frame": 48
+    },
+    {
+      "segment_index": 1,
+      "skill": "place",
+      "task": "Place the white mug on the plate.",
+      "start_frame": 49,
+      "end_frame": 135
+    },
+    {
+      "segment_index": 2,
+      "skill": "pick",
+      "task": "Pick up the chocolate pudding.",
+      "start_frame": 136,
+      "end_frame": 189
+    },
+    {
+      "segment_index": 3,
+      "skill": "place",
+      "task": "Place the chocolate pudding to the right of the plate.",
+      "start_frame": 190,
+      "end_frame": 285
+    }
+  ],
+  "unlabelled_intervals": []
+}

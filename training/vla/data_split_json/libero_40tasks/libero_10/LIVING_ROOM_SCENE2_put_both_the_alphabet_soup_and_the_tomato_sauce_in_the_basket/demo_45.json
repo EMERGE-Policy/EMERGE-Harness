@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0.0",
+  "episode_id": "living_room2_demo_45",
+  "annotation_status": "pending_validation",
+  "source_task": "put both the alphabet soup and the tomato sauce in the basket",
+  "total_frames": 343,
+  "fps": 20.0,
+  "frame_index_base": 0,
+  "interval_convention": "closed",
+  "segments": [
+    {
+      "segment_index": 0,
+      "skill": "pick",
+      "task": "Pick up alphabet soup.",
+      "start_frame": 0,
+      "end_frame": 120
+    },
+    {
+      "segment_index": 1,
+      "skill": "place",
+      "task": "Place alphabet soup in basket.",
+      "start_frame": 121,
+      "end_frame": 216
+    },
+    {
+      "segment_index": 2,
+      "skill": "pick",
+      "task": "Pick up tomato sauce.",
+      "start_frame": 217,
+      "end_frame": 285
+    },
+    {
+      "segment_index": 3,
+      "skill": "place",
+      "task": "Place tomato sauce in basket.",
+      "start_frame": 286,
+      "end_frame": 342
+    }
+  ],
+  "unlabelled_intervals": []
+}

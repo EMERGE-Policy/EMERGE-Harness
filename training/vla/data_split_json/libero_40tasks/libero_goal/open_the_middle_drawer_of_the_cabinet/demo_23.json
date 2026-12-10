@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0.0",
+  "episode_id": "goal_open_demo_23",
+  "annotation_status": "pending_validation",
+  "source_task": "open the middle drawer of the cabinet",
+  "total_frames": 137,
+  "fps": 20.0,
+  "frame_index_base": 0,
+  "interval_convention": "closed",
+  "segments": [
+    {
+      "segment_index": 0,
+      "skill": "open",
+      "task": "Open the middle drawer of wooden cabinet.",
+      "start_frame": 0,
+      "end_frame": 136
+    }
+  ],
+  "unlabelled_intervals": []
+}

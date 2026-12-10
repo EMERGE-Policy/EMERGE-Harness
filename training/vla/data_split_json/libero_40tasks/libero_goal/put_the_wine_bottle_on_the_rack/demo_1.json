@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "episode_id": "goal_wine_rack_demo_1",
+  "annotation_status": "approved",
+  "source_task": "put the wine bottle on the rack",
+  "total_frames": 174,
+  "fps": 20.0,
+  "frame_index_base": 0,
+  "interval_convention": "closed",
+  "segments": [
+    {
+      "segment_index": 0,
+      "skill": "pick",
+      "task": "Pick up wine bottle.",
+      "start_frame": 0,
+      "end_frame": 87
+    },
+    {
+      "segment_index": 1,
+      "skill": "place",
+      "task": "Place wine bottle on the wine rack.",
+      "start_frame": 88,
+      "end_frame": 173
+    }
+  ],
+  "unlabelled_intervals": []
+}

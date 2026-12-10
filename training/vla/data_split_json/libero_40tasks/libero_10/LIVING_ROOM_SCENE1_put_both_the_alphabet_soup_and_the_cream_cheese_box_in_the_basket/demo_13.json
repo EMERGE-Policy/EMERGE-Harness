@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0.0",
+  "episode_id": "living_room1_demo_13",
+  "annotation_status": "approved",
+  "source_task": "put both the alphabet soup and the cream cheese box in the basket",
+  "total_frames": 264,
+  "fps": 20.0,
+  "frame_index_base": 0,
+  "interval_convention": "closed",
+  "segments": [
+    {
+      "segment_index": 0,
+      "skill": "pick",
+      "task": "Pick up alphabet soup.",
+      "start_frame": 0,
+      "end_frame": 66
+    },
+    {
+      "segment_index": 1,
+      "skill": "place",
+      "task": "Place alphabet soup in basket.",
+      "start_frame": 67,
+      "end_frame": 123
+    },
+    {
+      "segment_index": 2,
+      "skill": "pick",
+      "task": "Pick up cream cheese.",
+      "start_frame": 124,
+      "end_frame": 195
+    },
+    {
+      "segment_index": 3,
+      "skill": "place",
+      "task": "Place cream cheese in basket.",
+      "start_frame": 196,
+      "end_frame": 263
+    }
+  ],
+  "unlabelled_intervals": []
+}

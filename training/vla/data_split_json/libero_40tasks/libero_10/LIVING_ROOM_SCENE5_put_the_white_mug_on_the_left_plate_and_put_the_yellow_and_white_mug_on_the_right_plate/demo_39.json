@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0.0",
+  "episode_id": "living_room5_demo_39",
+  "annotation_status": "pending_validation",
+  "source_task": "put the white mug on the left plate and put the yellow and white mug on the right plate",
+  "total_frames": 266,
+  "fps": 20.0,
+  "frame_index_base": 0,
+  "interval_convention": "closed",
+  "segments": [
+    {
+      "segment_index": 0,
+      "skill": "pick",
+      "task": "Pick up the white mug.",
+      "start_frame": 0,
+      "end_frame": 66
+    },
+    {
+      "segment_index": 1,
+      "skill": "place",
+      "task": "Place the white mug on the left plate.",
+      "start_frame": 67,
+      "end_frame": 135
+    },
+    {
+      "segment_index": 2,
+      "skill": "pick",
+      "task": "Pick up the yellow and white mug.",
+      "start_frame": 136,
+      "end_frame": 207
+    },
+    {
+      "segment_index": 3,
+      "skill": "place",
+      "task": "Place the yellow and white mug on the right plate.",
+      "start_frame": 208,
+      "end_frame": 265
+    }
+  ],
+  "unlabelled_intervals": []
+}

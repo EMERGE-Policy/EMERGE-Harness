@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0.0",
+  "episode_id": "kitchen8_demo_29",
+  "annotation_status": "pending_validation",
+  "source_task": "put both moka pots on the stove",
+  "total_frames": 408,
+  "fps": 20.0,
+  "frame_index_base": 0,
+  "interval_convention": "closed",
+  "segments": [
+    {
+      "segment_index": 0,
+      "skill": "pick",
+      "task": "Pick up moka pot.",
+      "start_frame": 0,
+      "end_frame": 144
+    },
+    {
+      "segment_index": 1,
+      "skill": "place",
+      "task": "Place moka pot on flat stove.",
+      "start_frame": 145,
+      "end_frame": 219
+    },
+    {
+      "segment_index": 2,
+      "skill": "pick",
+      "task": "Pick up moka pot.",
+      "start_frame": 220,
+      "end_frame": 336
+    },
+    {
+      "segment_index": 3,
+      "skill": "place",
+      "task": "Place moka pot on flat stove.",
+      "start_frame": 337,
+      "end_frame": 407
+    }
+  ],
+  "unlabelled_intervals": []
+}

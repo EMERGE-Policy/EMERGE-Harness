@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0.0",
+  "episode_id": "goal_push_demo_23",
+  "annotation_status": "pending_validation",
+  "source_task": "push the plate to the front of the stove",
+  "total_frames": 129,
+  "fps": 20.0,
+  "frame_index_base": 0,
+  "interval_convention": "closed",
+  "segments": [
+    {
+      "segment_index": 0,
+      "skill": "push",
+      "task": "Push plate to the front of flat stove.",
+      "start_frame": 0,
+      "end_frame": 128
+    }
+  ],
+  "unlabelled_intervals": []
+}

@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "episode_id": "object_milk_demo_26",
+  "annotation_status": "approved",
+  "source_task": "pick up the milk and place it in the basket",
+  "total_frames": 164,
+  "fps": 20.0,
+  "frame_index_base": 0,
+  "interval_convention": "closed",
+  "segments": [
+    {
+      "segment_index": 0,
+      "skill": "pick",
+      "task": "Pick up milk.",
+      "start_frame": 0,
+      "end_frame": 57
+    },
+    {
+      "segment_index": 1,
+      "skill": "place",
+      "task": "Place milk in the basket.",
+      "start_frame": 58,
+      "end_frame": 163
+    }
+  ],
+  "unlabelled_intervals": []
+}

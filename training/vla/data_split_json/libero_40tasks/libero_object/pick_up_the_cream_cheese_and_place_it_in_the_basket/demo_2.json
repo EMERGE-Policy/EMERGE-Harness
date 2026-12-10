@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "episode_id": "object_cream_cheese_demo_2",
+  "annotation_status": "pending_validation",
+  "source_task": "pick up the cream cheese and place it in the basket",
+  "total_frames": 125,
+  "fps": 20.0,
+  "frame_index_base": 0,
+  "interval_convention": "closed",
+  "segments": [
+    {
+      "segment_index": 0,
+      "skill": "pick",
+      "task": "Pick up cream cheese.",
+      "start_frame": 0,
+      "end_frame": 55
+    },
+    {
+      "segment_index": 1,
+      "skill": "place",
+      "task": "Place cream cheese in the basket.",
+      "start_frame": 56,
+      "end_frame": 124
+    }
+  ],
+  "unlabelled_intervals": []
+}

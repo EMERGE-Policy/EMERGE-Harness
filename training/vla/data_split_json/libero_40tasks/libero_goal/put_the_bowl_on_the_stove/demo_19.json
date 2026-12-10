@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "episode_id": "goal_bowl_stove_demo_19",
+  "annotation_status": "pending_validation",
+  "source_task": "put the bowl on the stove",
+  "total_frames": 106,
+  "fps": 20.0,
+  "frame_index_base": 0,
+  "interval_convention": "closed",
+  "segments": [
+    {
+      "segment_index": 0,
+      "skill": "pick",
+      "task": "Pick up black bowl.",
+      "start_frame": 0,
+      "end_frame": 46
+    },
+    {
+      "segment_index": 1,
+      "skill": "place",
+      "task": "Place black bowl on the flat stove.",
+      "start_frame": 47,
+      "end_frame": 105
+    }
+  ],
+  "unlabelled_intervals": []
+}

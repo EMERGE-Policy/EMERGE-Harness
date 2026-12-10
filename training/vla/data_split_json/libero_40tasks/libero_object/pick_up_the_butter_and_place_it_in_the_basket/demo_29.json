@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "episode_id": "object_butter_demo_29",
+  "annotation_status": "pending_validation",
+  "source_task": "pick up the butter and place it in the basket",
+  "total_frames": 164,
+  "fps": 20.0,
+  "frame_index_base": 0,
+  "interval_convention": "closed",
+  "segments": [
+    {
+      "segment_index": 0,
+      "skill": "pick",
+      "task": "Pick up butter.",
+      "start_frame": 0,
+      "end_frame": 58
+    },
+    {
+      "segment_index": 1,
+      "skill": "place",
+      "task": "Place butter in the basket.",
+      "start_frame": 59,
+      "end_frame": 163
+    }
+  ],
+  "unlabelled_intervals": []
+}

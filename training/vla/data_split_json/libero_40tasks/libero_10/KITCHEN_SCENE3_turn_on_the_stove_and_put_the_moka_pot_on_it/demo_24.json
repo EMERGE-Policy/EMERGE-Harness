@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0.0",
+  "episode_id": "kitchen3_demo_24",
+  "annotation_status": "pending_validation",
+  "source_task": "turn on the stove and put the moka pot on it",
+  "total_frames": 257,
+  "fps": 20.0,
+  "frame_index_base": 0,
+  "interval_convention": "closed",
+  "segments": [
+    {
+      "segment_index": 0,
+      "skill": "turn",
+      "task": "Turn on the stove.",
+      "start_frame": 0,
+      "end_frame": 104
+    },
+    {
+      "segment_index": 1,
+      "skill": "pick",
+      "task": "Pick up the moka pot.",
+      "start_frame": 105,
+      "end_frame": 212
+    },
+    {
+      "segment_index": 2,
+      "skill": "place",
+      "task": "Place the moka pot on the stove.",
+      "start_frame": 213,
+      "end_frame": 256
+    }
+  ],
+  "unlabelled_intervals": []
+}

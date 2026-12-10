@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "episode_id": "goal_wine_cabinet_demo_13",
+  "annotation_status": "approved",
+  "source_task": "put the wine bottle on top of the cabinet",
+  "total_frames": 93,
+  "fps": 20.0,
+  "frame_index_base": 0,
+  "interval_convention": "closed",
+  "segments": [
+    {
+      "segment_index": 0,
+      "skill": "pick",
+      "task": "Pick up wine bottle.",
+      "start_frame": 0,
+      "end_frame": 37
+    },
+    {
+      "segment_index": 1,
+      "skill": "place",
+      "task": "Place wine bottle on top of the wooden cabinet.",
+      "start_frame": 38,
+      "end_frame": 92
+    }
+  ],
+  "unlabelled_intervals": []
+}

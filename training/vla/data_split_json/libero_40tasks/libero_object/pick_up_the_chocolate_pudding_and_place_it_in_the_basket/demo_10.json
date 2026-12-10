@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "episode_id": "object_chocolate_pudding_demo_10",
+  "annotation_status": "pending_validation",
+  "source_task": "pick up the chocolate pudding and place it in the basket",
+  "total_frames": 152,
+  "fps": 20.0,
+  "frame_index_base": 0,
+  "interval_convention": "closed",
+  "segments": [
+    {
+      "segment_index": 0,
+      "skill": "pick",
+      "task": "Pick up chocolate pudding.",
+      "start_frame": 0,
+      "end_frame": 59
+    },
+    {
+      "segment_index": 1,
+      "skill": "place",
+      "task": "Place chocolate pudding in the basket.",
+      "start_frame": 60,
+      "end_frame": 151
+    }
+  ],
+  "unlabelled_intervals": []
+}

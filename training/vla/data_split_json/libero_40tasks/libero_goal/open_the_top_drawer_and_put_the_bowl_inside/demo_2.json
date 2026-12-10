@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0.0",
+  "episode_id": "goal_top_bowl_demo_2",
+  "annotation_status": "pending_validation",
+  "source_task": "open the top drawer and put the bowl inside",
+  "total_frames": 284,
+  "fps": 20.0,
+  "frame_index_base": 0,
+  "interval_convention": "closed",
+  "segments": [
+    {
+      "segment_index": 0,
+      "skill": "open",
+      "task": "Open the top drawer of wooden cabinet.",
+      "start_frame": 0,
+      "end_frame": 75
+    },
+    {
+      "segment_index": 1,
+      "skill": "pick",
+      "task": "Pick up the black bowl.",
+      "start_frame": 76,
+      "end_frame": 225
+    },
+    {
+      "segment_index": 2,
+      "skill": "place",
+      "task": "Place black bowl inside the top drawer of wooden cabinet.",
+      "start_frame": 226,
+      "end_frame": 283
+    }
+  ],
+  "unlabelled_intervals": []
+}

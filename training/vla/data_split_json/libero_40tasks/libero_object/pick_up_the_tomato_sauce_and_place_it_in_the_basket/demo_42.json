@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "episode_id": "object_tomato_sauce_demo_42",
+  "annotation_status": "pending_validation",
+  "source_task": "pick up the tomato sauce and place it in the basket",
+  "total_frames": 156,
+  "fps": 20.0,
+  "frame_index_base": 0,
+  "interval_convention": "closed",
+  "segments": [
+    {
+      "segment_index": 0,
+      "skill": "pick",
+      "task": "Pick up tomato sauce.",
+      "start_frame": 0,
+      "end_frame": 68
+    },
+    {
+      "segment_index": 1,
+      "skill": "place",
+      "task": "Place tomato sauce in the basket.",
+      "start_frame": 69,
+      "end_frame": 155
+    }
+  ],
+  "unlabelled_intervals": []
+}

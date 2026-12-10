@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "episode_id": "object_ketchup_demo_6",
+  "annotation_status": "pending_validation",
+  "source_task": "pick up the ketchup and place it in the basket",
+  "total_frames": 150,
+  "fps": 20.0,
+  "frame_index_base": 0,
+  "interval_convention": "closed",
+  "segments": [
+    {
+      "segment_index": 0,
+      "skill": "pick",
+      "task": "Pick up ketchup.",
+      "start_frame": 0,
+      "end_frame": 60
+    },
+    {
+      "segment_index": 1,
+      "skill": "place",
+      "task": "Place ketchup in the basket.",
+      "start_frame": 61,
+      "end_frame": 149
+    }
+  ],
+  "unlabelled_intervals": []
+}

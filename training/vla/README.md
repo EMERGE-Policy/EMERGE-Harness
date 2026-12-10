@@ -6,7 +6,7 @@ The default skills are `close`, `insert`, `open`, `pick`, `place`, `push`, and `
 
 ## 1. Environment and Paths
 
-Enter `training/vla` from the repository root. Place the original HDF5 files in `datasets/libero_official_hdf5` and the base checkpoint, including `params/`, in `checkpoints/pi05_base`.
+Enter `training/vla` from the repository root.
 
 ```bash
 cd training/vla
@@ -29,7 +29,74 @@ set -o pipefail
 
 `uv sync` creates `training/vla/.venv` from `uv.lock`. All subsequent steps use this environment.
 
-## 2. Convert the Dataset
+## 2. Prepare Input Resources
+
+The skill annotations are provided in `data_split_json/libero_40tasks`. Dataset conversion additionally requires the official LIBERO demonstrations and the OpenPI pi0.5 base checkpoint.
+
+### LIBERO demonstrations
+
+Download the official LIBERO demonstrations to `$HDF5_ROOT`:
+
+```bash
+LIBERO_ROOT="$PWD/../../third_party/openpi/third_party/libero"
+
+PYTHONPATH="$LIBERO_ROOT" \
+"$TRAIN_PYTHON" "$LIBERO_ROOT/benchmark_scripts/download_libero_datasets.py" \
+  --datasets all \
+  --download-dir "$HDF5_ROOT"
+```
+
+The four suites used here must each contain ten task-level HDF5 files:
+
+```text
+datasets/libero_official_hdf5/
+├── libero_spatial/*_demo.hdf5
+├── libero_object/*_demo.hdf5
+├── libero_goal/*_demo.hdf5
+└── libero_10/*_demo.hdf5
+```
+
+Check the downloaded files before conversion:
+
+```bash
+for SUITE in libero_spatial libero_object libero_goal libero_10; do
+  COUNT=$(find "$HDF5_ROOT/$SUITE" -maxdepth 1 -type f -name '*_demo.hdf5' | wc -l)
+  [[ "$COUNT" -eq 10 ]] || { echo "$SUITE: expected 10 HDF5 files, found $COUNT"; exit 1; }
+done
+```
+
+### pi0.5 base checkpoint
+
+Download the official fine-tuning checkpoint from `gs://openpi-assets/checkpoints/pi05_base` through OpenPI's cache-aware downloader, then copy it to the path used below:
+
+```bash
+PI05_SOURCE=$(
+  "$TRAIN_PYTHON" - <<'PY'
+from openpi.shared import download
+print(download.maybe_download("gs://openpi-assets/checkpoints/pi05_base"))
+PY
+)
+
+[[ ! -e "$BASE_CHECKPOINT" ]] || { echo "$BASE_CHECKPOINT already exists"; exit 1; }
+mkdir -p "$(dirname "$BASE_CHECKPOINT")"
+cp -a "$PI05_SOURCE" "$BASE_CHECKPOINT"
+```
+
+The resulting checkpoint must contain its parameter tree:
+
+```text
+checkpoints/pi05_base/
+└── params/
+```
+
+Verify both input resources:
+
+```bash
+test -d "$BASE_CHECKPOINT/params"
+test -d data_split_json/libero_40tasks
+```
+
+## 3. Convert the Dataset
 
 The converter reads official HDF5 demonstrations and per-trajectory annotations from `data_split_json/libero_40tasks`. It produces a LeRobot v2.1 dataset, `annotations.json`, shared normalization statistics, and a conversion report.
 
@@ -48,7 +115,7 @@ CUDA_VISIBLE_DEVICES="" JAX_PLATFORMS=cpu \
 
 The output directory must be new. Continue only after `conversion_report.json` reports `completed=true`. Remove `--allow-pending-validation` when using fully reviewed annotations; use `--validate-only` to validate without converting.
 
-## 3. Stage 1: Shared Dense Full Fine-Tuning
+## 4. Stage 1: Shared Dense Full Fine-Tuning
 
 Set `TRAIN_GPUS` to four available GPUs, for example `export TRAIN_GPUS=0,1,2,3`. The initial dry run validates data loading but does not validate training memory requirements. Remove `--dry-run` to start training.
 
@@ -76,7 +143,7 @@ export CUDA_VISIBLE_DEVICES="${TRAIN_GPUS:?Set four available GPUs}"
 
 Replace `--no-wandb` with `--wandb` to enable Weights & Biases logging.
 
-## 4. Stage 2: Per-Skill Action-Expert LoRA
+## 5. Stage 2: Per-Skill Action-Expert LoRA
 
 Initialize every expert from the same dense checkpoint and reuse its normalization statistics.
 
@@ -111,7 +178,7 @@ done
 
 After the dry run passes, set `EXTRA_ARGS=()` to start training. Expert checkpoints are written under `checkpoints/pi05_base_skill_lora/<RUN_NAME>/`; use the checkpoint step that was actually saved.
 
-## 5. Build the Bank
+## 6. Build the Bank
 
 Each `--expert skill=checkpoint` argument adds one expert and must reference an existing checkpoint.
 
@@ -139,7 +206,7 @@ CUDA_VISIBLE_DEVICES="" JAX_PLATFORMS=cpu \
 
 The output contains `params/`, `assets/`, and `expert_manifest.json`. Bank construction and verification run on CPU and require sufficient host memory. Use `--output "$BANK_OUTPUT" --policy-load-only` for a full policy loading check.
 
-## 6. Integrate the Bank
+## 7. Integrate the Bank
 
 `expert_manifest.json` defines the available experts and adapter mapping. The evaluation profile's `vla-skills` block defines the corresponding semantics, preconditions, completion criteria, and recovery rules. Every loaded expert requires a matching `bank_skill` entry.
 

@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "episode_id": "study1_demo_39",
+  "annotation_status": "pending_validation",
+  "source_task": "pick up the book and insert it in the back compartment of the caddy",
+  "total_frames": 208,
+  "fps": 20.0,
+  "frame_index_base": 0,
+  "interval_convention": "closed",
+  "segments": [
+    {
+      "segment_index": 0,
+      "skill": "pick",
+      "task": "Pick up the black book.",
+      "start_frame": 0,
+      "end_frame": 85
+    },
+    {
+      "segment_index": 1,
+      "skill": "insert",
+      "task": "Insert the black book into the back compartment of desk caddy.",
+      "start_frame": 86,
+      "end_frame": 207
+    }
+  ],
+  "unlabelled_intervals": []
+}

@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0.0",
+  "episode_id": "goal_turn_stove_demo_48",
+  "annotation_status": "pending_validation",
+  "source_task": "turn on the stove",
+  "total_frames": 85,
+  "fps": 20.0,
+  "frame_index_base": 0,
+  "interval_convention": "closed",
+  "segments": [
+    {
+      "segment_index": 0,
+      "skill": "turn",
+      "task": "Turn on the stove.",
+      "start_frame": 0,
+      "end_frame": 84
+    }
+  ],
+  "unlabelled_intervals": []
+}

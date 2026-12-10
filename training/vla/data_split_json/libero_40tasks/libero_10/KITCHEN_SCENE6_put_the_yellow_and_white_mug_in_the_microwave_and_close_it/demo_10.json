@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0.0",
+  "episode_id": "kitchen6_demo_10",
+  "annotation_status": "pending_validation",
+  "source_task": "put the yellow and white mug in the microwave and close it",
+  "total_frames": 285,
+  "fps": 20.0,
+  "frame_index_base": 0,
+  "interval_convention": "closed",
+  "segments": [
+    {
+      "segment_index": 0,
+      "skill": "pick",
+      "task": "Pick up the yellow and white mug.",
+      "start_frame": 0,
+      "end_frame": 112
+    },
+    {
+      "segment_index": 1,
+      "skill": "place",
+      "task": "Place the yellow and white mug in the microwave.",
+      "start_frame": 113,
+      "end_frame": 170
+    },
+    {
+      "segment_index": 2,
+      "skill": "close",
+      "task": "Close the microwave.",
+      "start_frame": 171,
+      "end_frame": 284
+    }
+  ],
+  "unlabelled_intervals": []
+}

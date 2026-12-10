@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0.0",
+  "episode_id": "kitchen4_demo_39",
+  "annotation_status": "pending_validation",
+  "source_task": "put the black bowl in the bottom drawer of the cabinet and close it",
+  "total_frames": 271,
+  "fps": 20.0,
+  "frame_index_base": 0,
+  "interval_convention": "closed",
+  "segments": [
+    {
+      "segment_index": 0,
+      "skill": "pick",
+      "task": "Pick up the black bowl.",
+      "start_frame": 0,
+      "end_frame": 116
+    },
+    {
+      "segment_index": 1,
+      "skill": "place",
+      "task": "Place the black bowl in the bottom drawer of the cabinet.",
+      "start_frame": 117,
+      "end_frame": 191
+    },
+    {
+      "segment_index": 2,
+      "skill": "close",
+      "task": "Close the bottom drawer of the cabinet.",
+      "start_frame": 192,
+      "end_frame": 270
+    }
+  ],
+  "unlabelled_intervals": []
+}
