@@ -22,7 +22,7 @@ MUJOCO_GL=egl python scripts/LiberoPlus_eval/eval_libero_plus_agent.py \
 
 Use `--dry-run` to generate the task plan without starting simulation.
 
-Add `--collect` to collect and review VLA clips; see the [trajectory collection guide](../../docs/agent_data_collection.md).
+Add `--collect` to collect and review VLA clips; see the [trajectory collection guide](../trajectory_collection/README.md).
 
 ## Robustness Dimensions
 

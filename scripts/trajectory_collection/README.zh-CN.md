@@ -1,6 +1,6 @@
 # 轨迹采集与自动评审
 
-[English](agent_data_collection.md)
+[English](README.md)
 
 EMERGE-Harness 可以在 LIBERO 和 LIBERO-Plus 评测过程中采集阶段级 VLA 轨迹。每个候选片段会由支持视觉输入的评审 Agent 自动检查，且只有来自成功完整任务运行（rollout）的片段才会进入训练数据视图。
 
@@ -8,7 +8,7 @@ EMERGE-Harness 可以在 LIBERO 和 LIBERO-Plus 评测过程中采集阶段级 V
 
 ## 1. 启用采集
 
-首先按照根目录[中文 README](../README.zh-CN.md) 配置 Agent。评审 Agent 与主 Agent 使用相同的 provider 和模型，因此所选模型必须支持图像输入和工具调用。
+以下命令均在仓库根目录执行。首先按照根目录[中文 README](../../README.zh-CN.md) 配置 Agent。评审 Agent 与主 Agent 使用相同的 provider 和模型，因此所选模型必须支持图像输入和工具调用。
 
 在评测命令中加入 `--collect`。例如：
 

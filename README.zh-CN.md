@@ -10,7 +10,7 @@ EMERGE-Harness 是面向机器人操作任务的技能路由框架，支持 LIBE
 - Standard 评测：[scripts/Libero_eval/README.md](scripts/Libero_eval/README.md)
 - Plus 评测：[scripts/LiberoPlus_eval/README.md](scripts/LiberoPlus_eval/README.md)
 - 模型服务：[scripts/model_server/README.md](scripts/model_server/README.md)
-- 采集与评审：[docs/agent_data_collection.zh-CN.md](docs/agent_data_collection.zh-CN.md)
+- 采集与评审：[scripts/trajectory_collection/README.zh-CN.md](scripts/trajectory_collection/README.zh-CN.md)
 
 ## 1. 获取代码
 
@@ -186,7 +186,7 @@ MUJOCO_GL=egl python scripts/LiberoPlus_eval/eval_libero_plus_agent.py \
 
 在任一评测命令中加入 `--collect`，即可记录 VLA 阶段并提交自动评审。只有仿真确认整个任务成功后，保留的片段才会进入训练视图。采集目录默认为 `<output-dir>/collection`，也可以通过 `--collect-root` 指定。
 
-采集目录结构和训练数据转换流程见[轨迹采集与评审](docs/agent_data_collection.zh-CN.md)。
+采集目录结构和训练数据转换流程见[轨迹采集与评审](scripts/trajectory_collection/README.zh-CN.md)。
 
 ## 8. 训练与 bank 构建
 

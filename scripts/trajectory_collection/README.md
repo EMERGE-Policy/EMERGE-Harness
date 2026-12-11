@@ -1,6 +1,6 @@
 # Reviewed Trajectory Collection
 
-[简体中文](agent_data_collection.zh-CN.md)
+[简体中文](README.zh-CN.md)
 
 EMERGE-Harness can collect phase-level VLA trajectories during LIBERO and LIBERO-Plus evaluation. Each candidate clip is reviewed by a vision-capable reviewer agent, and only clips from successful task rollouts are exposed to the training pipeline.
 
@@ -8,7 +8,7 @@ Collection is optional. Evaluation behavior remains unchanged when `--collect` i
 
 ## 1. Enable Collection
 
-Configure the agent as described in the root [README](../README.md). The reviewer uses the same provider and model as the main agent, so the selected model must support image inputs and tool calling.
+Run the commands below from the repository root. Configure the agent as described in the root [README](../../README.md). The reviewer uses the same provider and model as the main agent, so the selected model must support image inputs and tool calling.
 
 Add `--collect` to an evaluation command. For example:
 

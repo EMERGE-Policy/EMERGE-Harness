@@ -1,0 +1,223 @@
+<!DOCTYPE HTML>
+<html lang="en">
+<head>
+  <title>Emerge-Harness — Harnessing Skill-Specialized VLA for Robot Use Agent System</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Emerge-Harness introduces Skill4Harness, a Robot Use Agent (RUA) framework connecting skill-level data construction, skill-specialized LoRA VLA execution, and rollout-based policy adaptation." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Emerge-Harness: Harnessing Skill-Specialized VLA for Robot Use Agent System" />
+  <meta property="og:description" content="Skill4Harness aligns skill-level demonstration segmentation, LoRA VLA expert invocation, and VLM-reviewed rollout adaptation for robust single-arm, bimanual, and real-robot manipulation." />
+  <meta property="og:image" content="assets/images/fig1-overview.png" />
+  <meta name="theme-color" content="#faf9f6" />
+  <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="assets/css/font-awesome.min.css" />
+  <link rel="stylesheet" href="assets/css/project.css" />
+  <script>document.documentElement.classList.add("js");</script>
+  <script defer src="content.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body id="top">
+  <a class="skip-link" href="#abstract">Skip to content</a>
+  <div class="scroll-progress" aria-hidden="true"><span id="scroll-bar"></span></div>
+
+  <header class="site-header" id="site-header">
+    <nav class="nav container" aria-label="Main navigation">
+      <a class="brand" href="#top" aria-label="Emerge-Harness home">
+        <img id="nav-logo" src="assets/images/emerge-logo.png" width="28" height="28" alt="" />
+        <span><em>Emerge</em>-Harness</span>
+      </a>
+      <div class="nav-links" id="nav-links">
+        <a href="#demos">Demos</a>
+        <a href="#abstract">Abstract</a>
+        <a href="#method">Method</a>
+        <a href="#results">Results</a>
+        <a href="#deployment">Real Robot</a>
+        <a href="#analysis">Analysis</a>
+        <a href="#citation">BibTeX</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main">
+    <!-- ============ HERO ============ -->
+    <section class="hero" aria-labelledby="project-name">
+      <div class="container hero-inner">
+        <p class="hero-kicker" data-anim="1">Robot Use Agent · Skill-Specialized VLA</p>
+
+        <div class="title-lockup" data-anim="2">
+          <div class="hero-mark" id="project-logo" hidden></div>
+          <h1 class="title" id="project-name">Emerge-Harness</h1>
+        </div>
+        <h2 class="subtitle" id="project-subtitle" data-anim="3">Harnessing Skill-Specialized VLA for Robot Use Agent System</h2>
+        <p class="venue" id="project-venue" data-anim="3" hidden></p>
+
+        <p class="authors" id="authors" data-anim="4"></p>
+        <div class="affiliations" id="affiliations" data-anim="4"></div>
+        <p class="contribution" id="author-note" data-anim="4"></p>
+        <div class="institution-logos" id="institution-logos" aria-label="Affiliated institutions" data-anim="5" hidden></div>
+
+        <div class="links" id="resource-links" data-anim="5"></div>
+        <p class="draft-note" id="draft-note" hidden></p>
+
+        <!-- Architectural hairline highlight strip -->
+        <div class="metric-strip" data-anim="6" aria-label="Key highlights">
+          <div class="metric-cell">
+            <span class="metric-val"><span data-count="93.5" data-decimals="1">93.5</span><small>%</small></span>
+            <span class="metric-lbl">LIBERO-Plus robustness (Round 2)</span>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-val"><span data-count="32.03" data-decimals="2">32.03</span></span>
+            <span class="metric-lbl">RoboDojo bimanual score (+11.57)</span>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-val"><span data-count="96" data-decimals="0">96</span><small>%</small></span>
+            <span class="metric-lbl">Real-robot 8-stage success (+9 pp)</span>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-val"><span data-count="73.2" data-decimals="1" data-prefix="−">−73.2</span><small>%</small></span>
+            <span class="metric-lbl">API waiting time vs. GPT-6 Astra</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ OPTIONAL TEASER (Auto-hidden when empty) ============ -->
+    <section class="band band-tight" id="teaser-section" hidden>
+      <div class="container">
+        <div id="overview-figure"></div>
+      </div>
+    </section>
+
+    <!-- ============ DEMOS GALLERY (Warm Stone Band + Interactive Filter Tabs) ============ -->
+    <section class="band band-stone" id="demos" aria-labelledby="demos-heading">
+      <div class="container">
+        <div class="band-head band-head-flex reveal">
+          <div>
+            <p class="section-tag">Demonstrations</p>
+            <h2 id="demos-heading" class="section-title">Rollouts across physical &amp; simulated environments</h2>
+          </div>
+          <div class="tab-bar" id="demo-tabs" role="tablist" aria-label="Filter demonstrations"></div>
+        </div>
+        <div id="demonstrations"></div>
+      </div>
+    </section>
+
+    <!-- ============ ABSTRACT (Asymmetric 2-Column Editorial Layout) ============ -->
+    <section class="band" id="abstract" aria-labelledby="abstract-heading">
+      <div class="container">
+        <div class="editorial-split">
+          <div class="editorial-main reveal">
+            <p class="section-tag">Abstract</p>
+            <h2 id="abstract-heading" class="section-title">Aligning agent invocation with skill-specialized policies</h2>
+            <div class="paper-copy" id="abstract-copy"></div>
+          </div>
+          <aside class="editorial-aside reveal" style="--d:.08s" aria-label="Key contributions">
+            <p class="aside-label">Key Contributions</p>
+            <ul class="contrib-list" id="contributions"></ul>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ METHOD (Architectural 3-Column Hairline Grid + Lightbox Figures) ============ -->
+    <section class="band band-stone" id="method" aria-labelledby="method-heading">
+      <div class="container">
+        <div class="band-head reveal">
+          <p class="section-tag">Method</p>
+          <h2 id="method-heading" class="section-title">The Skill4Harness Framework</h2>
+          <div class="paper-copy lead-copy" id="method-intro"></div>
+        </div>
+        <div id="method-figure" class="reveal"></div>
+        <div id="method-details"></div>
+      </div>
+    </section>
+
+    <!-- ============ RESULTS (Interactive Benchmark Switcher + Academic Three-Line Tables) ============ -->
+    <section class="band" id="results" aria-labelledby="results-heading">
+      <div class="container">
+        <div class="band-head band-head-flex reveal">
+          <div>
+            <p class="section-tag">Benchmarks</p>
+            <h2 id="results-heading" class="section-title">Quantitative Evaluation</h2>
+            <div class="paper-copy lead-copy" id="results-intro"></div>
+          </div>
+          <div class="tab-bar" id="result-tabs" role="tablist" aria-label="Select benchmark table"></div>
+        </div>
+        <div id="results-figure" class="reveal"></div>
+        <div id="benchmark-tables"></div>
+      </div>
+    </section>
+
+    <!-- ============ REAL-ROBOT DEPLOYMENT ============ -->
+    <section class="band band-stone" id="deployment" aria-labelledby="deployment-heading">
+      <div class="container">
+        <div class="band-head reveal">
+          <p class="section-tag">Physical World</p>
+          <h2 id="deployment-heading" class="section-title">Real-Robot Deployment</h2>
+          <div class="paper-copy lead-copy" id="deployment-copy"></div>
+        </div>
+        <div id="deployment-figure"></div>
+      </div>
+    </section>
+
+    <!-- ============ ANALYSIS ============ -->
+    <section class="band" id="analysis" aria-labelledby="analysis-heading">
+      <div class="container">
+        <div class="band-head reveal">
+          <p class="section-tag">Ablations</p>
+          <h2 id="analysis-heading" class="section-title">Specialization &amp; Iterative Adaptation</h2>
+        </div>
+        <div id="analysis-copy"></div>
+      </div>
+    </section>
+
+    <!-- ============ CONCLUSION ============ -->
+    <section class="band band-stone band-compact" id="conclusion" aria-labelledby="conclusion-heading">
+      <div class="container narrow">
+        <p class="section-tag reveal">Conclusion</p>
+        <h2 id="conclusion-heading" class="section-title reveal">Summary</h2>
+        <div class="paper-copy reveal" id="conclusion-copy"></div>
+      </div>
+    </section>
+
+    <!-- ============ BIBTEX ============ -->
+    <section class="band band-compact" id="citation" aria-labelledby="citation-heading">
+      <div class="container narrow">
+        <div class="citation-head reveal">
+          <div>
+            <p class="section-tag">Citation</p>
+            <h2 id="citation-heading" class="section-title">BibTeX</h2>
+          </div>
+          <div class="citation-actions">
+            <button type="button" class="citation-button" id="copy-bib"><span class="fa fa-copy" aria-hidden="true"></span> Copy</button>
+            <button type="button" class="citation-button" id="download-bib"><span class="fa fa-download" aria-hidden="true"></span> Download .bib</button>
+          </div>
+        </div>
+        <pre class="code-panel reveal"><code id="bibtex">@article{emergeharness2026,
+  title   = {Emerge-Harness: Harnessing Skill-Specialized VLA for Robot Use Agent System},
+  author  = {Peixuan Song and Qingchi Yu and Yezhen Wang and Ruping Chen and Samith Va and He Yin and Bin Qian and Fan Du and Xinrun Xu and Zhe Li and Zhirui Fang and Ziwei Wang and Weijian Deng and Xiu Li},
+  journal = {arXiv preprint arXiv:26XX.XXXXX},
+  year    = {2026}
+}</code></pre>
+      </div>
+    </section>
+  </main>
+
+  <footer id="page-footer">
+    <div class="container footer-inner">
+      <p class="footer-note" id="footer-note">Emerge-Harness Project Page</p>
+      <p class="footer-credit">Skill4Harness · Robot Use Agent System</p>
+    </div>
+  </footer>
+
+  <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Enlarged figure">
+    <button type="button" class="lightbox-close" id="lightbox-close" aria-label="Close">&times;</button>
+    <img id="lightbox-img" src="" alt="" />
+    <p id="lightbox-cap"></p>
+  </div>
+
+  <div id="status-message" class="status-message" role="status" aria-live="polite"></div>
+  <noscript><p class="noscript-note">Enable JavaScript to load the project page content.</p></noscript>
+</body>
+</html>

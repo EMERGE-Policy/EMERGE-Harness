@@ -10,7 +10,7 @@ The default configuration includes seven LIBERO experts: `close`, `insert`, `ope
 - LIBERO Standard evaluation: [scripts/Libero_eval/README.md](scripts/Libero_eval/README.md)
 - LIBERO-Plus evaluation: [scripts/LiberoPlus_eval/README.md](scripts/LiberoPlus_eval/README.md)
 - Model services: [scripts/model_server/README.md](scripts/model_server/README.md)
-- Trajectory collection and review: [docs/agent_data_collection.md](docs/agent_data_collection.md)
+- Trajectory collection and review: [scripts/trajectory_collection/README.md](scripts/trajectory_collection/README.md)
 
 ## 1. Clone the Repository
 
@@ -187,7 +187,7 @@ To resume an interrupted run, repeat the same command and output directory with 
 
 Add `--collect` to either evaluation command to record VLA phases and submit them for automatic review. Retained clips enter the training view only after the simulator confirms task success. The collection root defaults to `<output-dir>/collection` and can be changed with `--collect-root`.
 
-See [Trajectory collection and review](docs/agent_data_collection.md) for the collection layout and training-data conversion workflow.
+See [Trajectory collection and review](scripts/trajectory_collection/README.md) for the collection layout and training-data conversion workflow.
 
 ## 8. Train and Build a Bank
 
