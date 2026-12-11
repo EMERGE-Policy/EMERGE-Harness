@@ -9,6 +9,7 @@ window.PAPER_CONTENT = {
     subtitle: "Harnessing Skill-Specialized VLA for Robot Use Agent System",
     description: "Emerge-Harness introduces Skill4Harness, a Robot Use Agent (RUA) framework connecting skill-level data construction, skill-specialized LoRA VLA execution, and rollout-based policy adaptation.",
     logo: "assets/images/emerge-logo.png", // 标题左侧项目 Logo
+    // 作者不标单位号，仅保留共一 * / 通讯 † 等标记
     authors: [
       { name: "Peixuan Song", mark: "*", url: "" },
       { name: "Qingchi Yu", mark: "*", url: "" },
@@ -84,9 +85,9 @@ window.PAPER_CONTENT = {
         poster: ""
       },
       {
-        title: "RoboDojo · General Pickup",
+        title: "RoboDojo · Make Kong",
         category: "RoboDojo",
-        src: "assets/videos/RoboDojo_general_pickup.mp4",
+        src: "assets/videos/RoboDojo_make_kong.mp4",
         poster: ""
       },
       {
