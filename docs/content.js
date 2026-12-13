@@ -166,11 +166,10 @@ window.PAPER_CONTENT = {
   },
 
   overview: {
-    // TODO: 重画好的 Teaser 图放进 docs/assets/images/ 后填入 src（留空时自动隐藏）
     figure: {
-      src: "",
-      alt: "Emerge-Harness teaser",
-      caption: ""
+      src: "assets/images/Emerge_Harness_teaser.jpg",
+      alt: "Emerge-Harness overview teaser",
+      caption: "**Emerge-Harness at a Glance.** Closing the loop from skill-segmented data (**33K+ segments** across LIBERO and RoboDojo) to agent-guided LoRA execution and rollout adaptation—reaching **93.5%** on LIBERO-Plus and **96%** on eight-stage real-robot manipulation (vs. **87%** for π₀.₅)."
     },
     abstract: "Vision-Language-Action (VLA) models trained on task demonstrations do not explicitly expose individual manipulation skills, making these skills difficult to organize, invoke, and improve selectively. We propose **Skill4Harness**, a Robot Use Agent (RUA) framework that connects skill-level data organization, policy invocation, and targeted adaptation.\n\nTo this end, we segment task-level demonstrations into manipulation phases with temporal boundaries, skill labels, and local instructions, and use these segments to train skill-specific LoRA experts on a shared VLA backbone. During execution, a task-level agent decomposes the goal and invokes the appropriate expert through a structured harness, while each expert executes the local manipulation. To improve skills over time, we collect skill-level trajectory segments during agent rollouts, retain successful segments, and combine them with demonstrations to fine-tune the corresponding experts. By aligning demonstration annotation, expert training, agent invocation, and policy adaptation at the skill level, **Skill4Harness** supports agent-guided skill composition and iterative improvement across simulation and real-robot environments.",
     contributions: [
@@ -193,8 +192,8 @@ window.PAPER_CONTENT = {
     intro: "**Skill4Harness** aligns demonstration supervision, agent invocation, and rollout-driven updates through a shared skill vocabulary across three stages.",
     figure: {
       src: "assets/images/fig1-overview.png",
-      alt: "Overview of the Skill4Harness framework",
-      caption: "**Overview of Skill4Harness.** Task demonstrations are segmented into skills to train specialized LoRA experts; a high-level agent invokes experts through a structured harness; and reviewed rollout segments continually improve individual skills with the shared backbone frozen."
+      alt: "Architecture of the Skill4Harness framework",
+      caption: "**The Skill4Harness Architecture.** End-to-end system flow showing how demonstrations are segmented into per-skill LoRA experts, routed by the MLLM agent through a structured harness at runtime, and selectively refined via VLM-reviewed rollouts with the shared VLA backbone frozen."
     },
     details: [
       {
