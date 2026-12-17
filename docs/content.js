@@ -38,9 +38,8 @@ window.PAPER_CONTENT = {
     draftNote: ""
   },
 
-  // TODO: 填入完整网址
   links: {
-    paper: "",
+    paper: "https://arxiv.org/pdf/2612.22178",
     model: "https://huggingface.co/THU-SIGS-EILAB/Emerge-Harness",
     code: "https://github.com/EMERGE-Policy/EMERGE-Harness",
     lab: "https://thusigsiclab.github.io/thu.github.io/"
